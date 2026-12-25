@@ -12,6 +12,10 @@ Updated 2026-12-25. The whole story is built and runs from the letter to the fin
 - `npm run dev`: port 5227. `npm run build`, then `npm run preview -- --port 5228`: the production build. Both are reachable from a phone on the same Wi-Fi.
 - `?q=low|mid|high` forces a quality tier. `?calm` (dev only) shows the reduced motion version.
 
+## Live
+- https://daniya-2027.vercel.app, Vercel project `daniya-2027`, published 2026-12-25 at Alikhan's request. Only `dist` was uploaded. Public by link, marked noindex.
+- To update: build, copy `dist` into a folder linked to that project, run `vercel deploy --prod`.
+
 ## Measured on 2026-12-25 (Apple M5 Pro, 120 Hz display)
 | What | Average | Worst | Frames over 25 ms |
 |---|---|---|---|
