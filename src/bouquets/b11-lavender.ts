@@ -1,0 +1,23 @@
+import { Bouquet, ss, seg, clamp, Flora, lavender, daisy, foliage, stemTo, v3, sheet, bow, Note, lerp, GOLD, dome, comet, TAU, inCubic } from './bouquet';
+/** 11. Lavender and daisies in newsprint made of our own words. A field grows in a wave, then gathers itself. */
+export class Lavender extends Bouquet {
+  name = 'Lavender and daisies'; text = "breathe, I'm here"; glow = '#0e0828'; news: any[]; rib: any; bee: any; box = { w: 2.6, top: 2.2, bottom: -1.1 };
+  make() {
+    const f = (this.flora = new Flora(this.q, 121, { exit: 6, scatter: 6, ao: [0, 0.55, 0, 1.1], rimC: '#e8dcff', rim: 0.5, body: 0.24, gain: 1.8, trans: 0.3, glint: 0.9, spread: 0.4, heart: 0.3, loose: 0.2 }));
+    for (let i = 0; i < 92; i++) { const t = i / 92, a = i * GOLD, r = Math.sqrt(t) * 0.62, p = v3(Math.cos(a) * r, 0.42 - r * 0.22, Math.sin(a) * r), h = f.head({ p, dir: v3(p.x * 0.85 + f.r.sym(0.08), 1, p.z * 0.85 + f.r.sym(0.08)), s: f.r.range(1.25, 1.65), tag: 'lav', order: i, data: v3(f.r.sym(4.4), -1.0, f.r.range(-4.5, 1.2)) }); const c = [['#5a28e0', '#a88aff'], ['#7a30d8', '#c8a0ff'], ['#4430c0', '#8a90ff'], ['#9a3ad0', '#e0b0ff']][i % 4]; lavender(f, h, { A: c[0], B: c[1], fill: { size: 0.021, text: 'breathe' } }); }
+    dome(f, 21, { R: 0.88, c: [0, 0.62, 0], low: -0.1, jitter: 0.12 }).forEach((d, i) => { const h = f.head({ p: d.p, dir: d.p.z > -0.2 ? d.dir.add(v3(0, 0, 0.5)) : d.dir, s: f.r.range(0.2, 0.29), spin: i, tag: 'day', order: i, data: v3(f.r.sym(3.6), -0.55, f.r.range(-3, 1.4)) }); daisy(f, h, { size: 0.02, text: 'daniya ' }, { size: 0.02, text: 'o' }); stemTo(f, h, [d.p.x * 0.06, 0, d.p.z * 0.06], 0.009, '#2a5a34', '#7ab870', null); });
+    dome(f, 14, { R: 0.6, c: [0, 0.3, 0], low: 0 }).forEach((d, i) => { const h = f.head({ p: v3(d.p.x * 0.4, 0.1, d.p.z * 0.4), dir: v3(d.dir.x, 0.75, d.dir.z), s: 0.95, tag: 'leaf', order: i }); foliage(f, h, { A: '#244a3e', B: '#8ab8a0', n: 15, W: 0.035, L: 0.34, fill: { size: 0.022, text: 'here ' } }); });
+    const L = { body: 0.78, gain: 0.13, rim: 0.05, trans: 0.1, sheen: [0.02, 5], rimC: '#fff4e0', front: '#c8a8ff', glint: 0, exit: 6, scatter: 6, amb: 0.2 }, mk = (n: number, s: any) => { const k = this.cloth(n, L); sheet(k, { bottom: 0.36, yBot: -1.02, pleats: 6, depth: 0.05, crease: 0.85, A: '#8a8272', B: '#cfc6b2', fill: { size: 0.034, text: 'Daniya is loved  the snow is early  2027 begins with you  breathe  ', gap: 1.0, row: 1.25 }, seed: n, edge: 'straight', dip: 0.2, ...s } as any); return k; };
+    this.news = [mk(121, { from: 0.1, to: 0.9, top: 0.84, yTop: 1.0, flare: 0.8 }), mk(122, { from: -0.38, to: 0.2, top: 0.76, yTop: 0.7, flare: 0.78, waist: 0.19, edge: 'point', edgeAmp: 0.16 })];
+    this.rib = this.cloth(123, { body: 0.6, gain: 0.9, rim: 1.1, sheen: [0.05, 5], rimC: '#c0a0ff', front: '#e0c8ff', exit: 6, scatter: 6 }); bow(this.rib, { size: 0.5, width: 0.12, waist: 0.2, band: 0.1, A: '#4a2a9a', B: '#9a78f0', fill: { size: 0.02, text: 'velvet ' }, loops: [{ ang: 0.18, k: 1, tilt: 0.7 }, { ang: Math.PI - 0.2, k: 1, tilt: 0.7 }], tails: [{ ang: -0.2, len: 1.25, curl: 0.12 }, { ang: 0.22, len: 1.35, curl: 0.1 }] });
+    this.note = new Note({ text: this.text, paper: '#efe6d2', ink: '#3a1a7a', edge: '#9a78f0', shape: 'strip', at: [0.12, -0.03, 0.34], tilt: 0.6, hang: 0.44, w: 0.72, h: 0.28, lit: 0.55 });
+    this.bee = this.addMotes(comet((t) => { const a = t * TAU * 3; return v3(Math.sin(a) * (1.25 - 0.2 * Math.sin(a * 2.3)), 1.45 + Math.sin(a * 1.7) * 0.42, Math.cos(a) * 1.1); }, 500, 'hum ', ['#ffd86a', '#fff4c0'], 0.03, 0.03, f.r), { gain: 1.8 }); this.bee.u.uWindow.value = 0.025;
+  }
+  pose(b: number, t: number) {
+    const f = this.flora, g = inCubic(seg(0.4, 0.74, b)) * 0.4 + ss(0.42, 0.78, b) * 0.6; f.heads.forEach((h, i) => { const s = f.specs[i], o = s.order; if (s.tag === 'leaf') { const k = ss(0.55 + (o % 5) * 0.02, 0.8, b); h.reveal = k; h.open = k; h.s *= 0.3 + 0.7 * k; return; }
+      const d = s.data, wave = ss(0.0, 0.14, b * 1.0 - (d.x + 4.4) * 0.028), e = clamp(g * 1.5 - (i % 23) / 46); const k = e * e * (3 - 2 * e); h.x = lerp(d.x, h.x, k); h.y = lerp(d.y, h.y, k) + Math.sin(k * 3.14) * 0.5; h.z = lerp(d.z, h.z, k); h.q.slerp(_q, 1 - k); h.s *= (0.15 + 0.85 * wave) * lerp(s.tag === 'day' ? 0.8 : 0.72, 1, k); h.reveal = clamp(wave * 1.4); h.open = wave; h.stem = s.tag === 'day' ? k : 1; h.glow = Math.sin(wave * 3.14) * 1.2; h.x += Math.sin(t * 0.9 + d.x * 1.2) * 0.02; });
+    this.news.forEach((c, i) => c.set(ss(0.6 + i * 0.07, 0.8 + i * 0.07, b), ss(0.62 + i * 0.07, 0.86 + i * 0.07, b))); this.rib.set(seg(0.8, 0.97, b)); this.bee.u.uFront.value = (t * 0.05) % 1.1; this.bee.mesh.visible = b > 0.85 && this.s.exit < 0.1;
+  }
+}
+import * as THREE from 'three';
+const _q = new THREE.Quaternion();

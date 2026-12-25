@@ -1,0 +1,25 @@
+import { Bouquet, ss, seg, clamp, Flora, dome, dahlia, calla, foliage, berries, stemTo, v3, sheet, bow, Note, lerp, TAU, comet } from './bouquet';
+/** 14. Black dahlias and burgundy callas in black velvet. A light circles an invisible bouquet and reveals it. */
+export class Midnight extends Bouquet {
+  name = 'Black dahlias and burgundy callas'; text = 'even at midnight'; glow = '#080304'; vel: any[]; cop: any; orb: any; box = { w: 2.7, top: 2.15, bottom: -1.1 };
+  make() {
+    const f = (this.flora = new Flora(this.q, 154, { exit: 0, scatter: 5, ao: [0, 0.6, 0, 1.0], rimC: '#ff9a5a', rim: 0.5, body: 0.35, gain: 2.6, trans: 0, glint: 0.6, spread: 0.6, heart: 0.12, amb: 0.02 }));
+    dome(f, 15, { R: 0.84, sy: 0.92, c: [0, 0.72, 0], low: -0.2, jitter: 0.07 }).forEach((d, i) => { const h = f.head({ p: d.p, dir: d.dir, s: i % 3 ? f.r.range(0.42, 0.52) : 0.32, spin: i, tag: 'd', order: i }), c = [['#2a0410', '#8a1430'], ['#1c0208', '#701024'], ['#3a0818', '#b02a3a'], ['#200610', '#c0502a']][i % 4]; dahlia(f, h, { A: c[0], B: c[1], n: i % 3 ? 96 : 60, fill: { size: 0.0245, text: 'midnight ' } }); stemTo(f, h, [d.p.x * 0.06, 0, d.p.z * 0.06], 0.018, '#0c1c10', '#2a4a2a', null); });
+    [v3(-0.72, 1.5, 0.12), v3(0.76, 1.6, 0.04), v3(0.12, 1.85, -0.2), v3(-0.34, 1.75, -0.4), v3(1.02, 1.05, 0.2), v3(-1.04, 1.0, 0.16), v3(0.5, 1.55, -0.55), v3(-0.75, 1.2, -0.6)].forEach((p, i) => { const h = f.head({ p: p.clone().multiplyScalar(0.82), dir: p.clone().add(v3(0, 0.3, 0)), s: 0.5, spin: Math.atan2(p.x, p.z) + 1.4 + i * 0.1, tag: 'c', order: i }); calla(f, h, { A: '#4a0418', B: i % 2 ? '#c01a4a' : '#8a0a30', fill: { size: 0.026, text: 'DANIYA ' } }); stemTo(f, h, [0, 0, 0], 0.024, '#142a14', '#4a7a3a', { size: 0.024, text: 'stem ' }); });
+    dome(f, 24, { R: 0.72, c: [0, 0.5, 0], low: -0.05, twist: 1 }).forEach((d, i) => { const h = f.head({ p: d.p.clone().multiplyScalar(0.72), dir: d.dir, s: f.r.range(0.7, 0.95), tag: 'l', order: i }); if (i % 3) foliage(f, h, { A: '#10100c', B: '#5a3a2a', n: 12, W: 0.07, L: 0.34, fill: { size: 0.023, text: 'night ' } }); else berries(f, h, { A: '#1c0a10', B: '#a04a2a', fill: { size: 0.02 } }); });
+    const L = { body: 0.6, gain: 1.4, rim: 0.8, trans: 0, sheen: [0.02, 5], rimC: '#ff8a4a', front: '#000000', glint: 0.4, amb: 0.02 }, mk = (n: number, s: any) => { const k = this.cloth(n, L); k.u.uLampK.value = 1; sheet(k, { from: 0, to: 1, bottom: 0.38, yBot: -1.02, pleats: 7, depth: 0.11, A: '#140c10', B: '#2a161c', fill: { size: 0.024, text: 'velvet ' }, seed: n, dip: 0.3, roll: 0.14, edgeAmp: 0.05, color: (_u: number, v: number, c: any) => (v > 0.955 ? [0.16, 0.045, 0.012] : c), ...s }); return k; };
+    this.vel = [mk(151, { top: 0.92, yTop: 0.96, flare: 0.76 }), mk(152, { top: 0.98, yTop: 0.68, flare: 0.82, pleats: 5, depth: 0.13 })];
+    this.cop = this.cloth(153, { body: 0.5, gain: 2, rim: 0.8, sheen: [0, 20], glint: 1 }); this.cop.u.uLampK.value = 0.85; bow(this.cop, { size: 0.55, width: 0.15, waist: 0.2, band: 0.11, A: '#b04a1a', B: '#ffa060', fill: { size: 0.021, text: 'copper ' }, loops: [{ ang: 0.22, k: 1, tilt: 0.75 }, { ang: Math.PI - 0.22, k: 1, tilt: 0.75 }], tails: [{ ang: -0.3, len: 1.2, curl: 0.12, cut: 'slant' }, { ang: 0.26, len: 1.05, curl: 0.12, cut: 'slant' }] });
+    this.note = new Note({ text: this.text, paper: '#120a0c', ink: '#ffb07a', edge: '#c0602a', shape: 'tag', at: [0.12, -0.03, 0.34], tilt: 0.85, hang: 0.42, w: 0.66, h: 0.29 });
+    this.orb = this.addMotes(comet((t) => this.lamp(t * 3), 700, 'light ', ['#ffd0a0', '#ff9a5a', '#fff4e0'], 0.035, 0.05, f.r), { gain: 1.6 }); this.orb.u.uWindow.value = 0.03; f.u.uLampK.value = 1;
+  }
+  lamp(t: number) { const a = t * TAU + 2.4; return v3(Math.sin(a) * 1.75, 1.0 + Math.sin(a * 0.7 + 0.6) * 0.95, Math.cos(a) * 1.55); }
+  pose(b: number, t: number) {
+    const f = this.flora, ph = Math.min(b * 1.55, 1.55) + (b >= 0.98 ? 0 : 0), idle = ss(0.9, 1, b) * 0.05 * Math.sin(t * 0.35), p = this.lamp(ph + idle), on = ss(0, 0.1, b) * (1 - ss(0.1, 0.9, this.s.exit)), k = lerp(6, 8.5, ss(0.55, 1, b)) * on; p.applyAxisAngle(_y, this.spin); p.multiplyScalar(this.group.scale.x).add(this.group.position);
+    for (const u of [f.u, ...this.vel.map((c) => c.u), this.cop.u]) u.uLamp.value.set(p.x, p.y, p.z, k); const full = ss(0.62, 1, b) * on; f.u.uLampK.value = 1 - 0.32 * full; this.vel.forEach((c) => (c.u.uLampK.value = 1 - 0.25 * full)); this.cop.u.uLampK.value = 1 - 0.45 * full;
+    f.heads.forEach((h, i) => { const o = f.specs[i].order; h.open = lerp(0.72, 1, ss(0.1 + o * 0.03, 0.5 + o * 0.03, b)); h.reveal = b > 0.001 ? 1 : 0; h.glow = Math.sin(t * 0.5 + i) * 0.05; }); this.vel.forEach((c) => c.set(b > 0.001 ? 1 : 0)); this.cop.set(seg(0.5, 0.8, b)); this.orb.u.uFront.value = (ph + idle) / 3; this.orb.mesh.visible = on > 0.02; this.orb.u.uGain.value = 1.8 * on; f.u.uExit.value = 0; this.vel.forEach((c) => (c.u.uExit.value = 0));
+    if (this.s.exit > 0.92) { f.heads.forEach((h) => (h.reveal = 0)); this.vel.forEach((c) => c.set(0)); this.cop.set(0); } void clamp;
+  }
+}
+import * as THREE from 'three';
+const _y = new THREE.Vector3(0, 1, 0);
