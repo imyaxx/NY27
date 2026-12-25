@@ -40,7 +40,7 @@ def moroz():
     def rec(reg, p, n):
         if reg != 0: return reg
         x, y, z = p; a = math.atan2(y, x)
-        if .17 < z < .40: u = (a * 8 / math.tau * 2) % 1 - .5; v = (z - .285) / .23; r = math.hypot(u, v); return 4 if (abs(r - .36) < .055 or r < .1 or (r < .36 and min(abs(math.sin(math.atan2(v, u) * 3)), 1) < .22) or abs(abs(v) - .49) < .05) else 0
+        if .165 < z < .46: return 4 if min(abs(z - .185), abs(z - .40)) < .011 or abs(z - .292 - .062 * math.sin(a * 13)) < .013 or (z > .41 and abs(math.sin(a * 13)) > .93 and z < .455) else 0
         if z > 1.72: return 4 if abs(math.sin(a * 5) * .09 + 1.85 - z) < .012 else 0
         return 4 if z < .95 and (math.sin(a * 14 + (int(z / .1) % 2) * math.pi) > .985 and abs((z % .1) - .05) < .02) else 0
     s.recolor = rec; return s

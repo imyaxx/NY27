@@ -130,12 +130,12 @@ class Sculpt:
             if ok: keep.append(i); grid.setdefault(q, []).append(i)
             if len(keep) >= count: break
         lo, hi = co.min(0) - .01, co.max(0) + .01; size = hi - lo
-        def pack(p, n):
-            reg, b0, b1, w = self.info(Vector(p), blend); reg = self.recolor(reg, p, n) if hasattr(self, 'recolor') else reg; t = Vector(flow(reg, Vector(p), Vector(n))); nn = Vector(n); t = t - nn * t.dot(nn); t = t.normalized() if t.length > 1e-5 else nn.orthogonal().normalized(); q = ((p - lo) / size * 65535).astype(int)
+        def pack(p, n, fine=True):
+            reg, b0, b1, w = self.info(Vector(p), blend); reg = self.recolor(reg, p, n) if fine and hasattr(self, 'recolor') else reg; t = Vector(flow(reg, Vector(p), Vector(n))); nn = Vector(n); t = t - nn * t.dot(nn); t = t.normalized() if t.length > 1e-5 else nn.orthogonal().normalized(); q = ((p - lo) / size * 65535).astype(int)
             S = lambda x: max(-127, min(127, int(round(x * 127)))); return struct.pack('<3H3b B 3B 3b', *q, S(n[0]), S(n[1]), S(n[2]), reg, b0, b1, int(w * 255), S(t.x), S(t.y), S(t.z))
         pts = b''.join(pack(P[i], N[i]) for i in keep)
         ob2 = self.ob.copy(); ob2.data = me.copy(); sc = get_scene(); sc.collection.objects.link(ob2); d = ob2.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, tris / len(T)); ev = ob2.evaluated_get(dgraph(sc)); m2 = ev.to_mesh(); m2.calc_loop_triangles()
-        vb = b''.join(pack(np.array(v.co), np.array(v.normal)) for v in m2.vertices); ib = np.array([t.vertices for t in m2.loop_triangles], dtype=np.uint32).tobytes(); nv, ni = len(m2.vertices), len(m2.loop_triangles) * 3; ev.to_mesh_clear(); bpy.data.objects.remove(ob2, do_unlink=True); restore()
+        vb = b''.join(pack(np.array(v.co), np.array(v.normal), False) for v in m2.vertices); ib = np.array([t.vertices for t in m2.loop_triangles], dtype=np.uint32).tobytes(); nv, ni = len(m2.vertices), len(m2.loop_triangles) * 3; ev.to_mesh_clear(); bpy.data.objects.remove(ob2, do_unlink=True); restore()
         open(os.path.join(OUT, self.name + '.bin'), 'wb').write(vb + pts + ib)
         meta = dict(points=len(keep), verts=nv, indices=ni, lo=lo.tolist(), size=size.tolist(), bones=self.bones, stride=16); open(os.path.join(OUT, self.name + '.json'), 'w').write(json.dumps(meta)); return meta
 

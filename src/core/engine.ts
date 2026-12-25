@@ -49,8 +49,7 @@ export class Engine {
       vec3 tone(vec3 x){ // soft shoulder that keeps hue: compress the peak, let the hottest light drift to white
         float m = max(x.r, max(x.g, x.b)); float n = m < .55 ? m : .55 + .45 * (1. - exp(-(m - .55) / .75));
         vec3 c = x * (n / max(m, 1e-4)); return mix(c, vec3(n), smoothstep(1.2, 7., m) * .65); }
-      void main(){ vec3 c = texture(t, vUv).rgb + texture(b, vUv).rgb * bloom; c += flash * vec3(1., .93, .85);
-        vec2 q = vUv - .5; c *= 1. - dot(q, q) * .45; c = tone(c);
+      void main(){ vec3 c = texture(t, vUv).rgb + texture(b, vUv).rgb * bloom; vec2 q = vUv - .5; c += flash * vec3(1., .8, .62) * exp(-dot(q, q) * 7.); c *= 1. - dot(q, q) * .45; c = tone(c);
         c = mix(12.92 * c, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c));
         o = vec4(c + (h(gl_FragCoord.xy + fract(uTime) * 61.) - .5) * .011, 1.); }`,
       { t: { value: null }, b: { value: null }, bloom: this.look.bloom, flash: this.look.flash, uTime: env.uTime });
