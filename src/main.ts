@@ -38,9 +38,12 @@ const govern = (ms: number) => {
   scale = gov.steps[gov.i]; gov.skip = 20; size();
 };
 
+/** Safari and Chrome bring their bar back at the end of the page: the finale makes room for it. */
+let bar = 0; const makeRoom = (u: number, dt: number) => { const vv = window.visualViewport, H = canvas.clientHeight, seen = vv ? vv.height * vv.scale : innerHeight, hid = portrait && touch ? Math.min(0.16, Math.max(0, 1 - seen / H)) : 0; bar += (hid - bar) * (1 - Math.exp(-dt * 7)); const k = Math.min(1, Math.max(0, (u - 79.6) / 2.4)); eng.bar = bar * k * k * (3 - 2 * k); };
 const pt = { x: 0, y: 0, tx: 0, ty: 0, gust: 0 };
 const frame = (_t: number, ms: number) => {
   if (lost || document.hidden || !ready) return; const dt = Math.min(0.05, ms / 1000); govern(ms); const k = 1 - Math.exp(-dt * 4); pt.x += (pt.tx - pt.x) * k; pt.y += (pt.ty - pt.y) * k; pt.gust *= Math.exp(-dt * 1.4); env.uPointer.value.set(pt.x, pt.y, 0);
+  makeRoom(override ?? pos.u, dt);
   draw(override ?? pos.u, (window as any).__still ? 0 : dt);
 };
 const draw = (u: number, dt: number) => { story.update(u, dt); env.uWind.value += pt.gust; eng.render(); const n = story.active(u); if (n !== act) { if (act && story.spin[act]) { gsap.killTweensOf(story.spin, String(act)); story.spin[act] = 0; } act = n; read.disabled = !n; } };

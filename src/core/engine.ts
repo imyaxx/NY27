@@ -24,7 +24,7 @@ export class Engine {
     posA: { value: new THREE.Vector3(0.5, 0.5, 0.6) }, posB: { value: new THREE.Vector3(0.5, 0.1, 0.5) },
     flash: { value: 0 }, aspect: { value: 1 }, uTime: env.uTime,
   };
-  w = 1; h = 1; dpr = 1; /** where the subject sits on screen, in shares of the frame */ shift = new THREE.Vector2();
+  w = 1; h = 1; dpr = 1; /** where the subject sits on screen, in shares of the frame */ shift = new THREE.Vector2(); /** share of the frame hidden by the browser bar below; the picture shrinks from the line `top` so nothing in front is cut */ bar = 0; top = 0.154;
 
   constructor(public canvas: HTMLCanvasElement, public q: Quality) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: false });
@@ -86,7 +86,7 @@ export class Engine {
 
   render() {
     const r = this.renderer; r.info.reset();
-    this.camera.updateProjectionMatrix(); const pe = this.camera.projectionMatrix.elements; pe[8] -= this.shift.x * 2; pe[9] -= this.shift.y * 2; this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert(); this.camera.updateMatrixWorld();
+    this.camera.updateProjectionMatrix(); const pe = this.camera.projectionMatrix.elements; pe[8] -= this.shift.x * 2; pe[9] -= this.shift.y * 2; if (this.bar > 0.0005) { const f = (1 - this.bar - this.top) / (1 - this.top); pe[0] *= f; pe[5] *= f; pe[8] *= f; pe[9] = pe[9] * f - (1 - 2 * this.top) * (1 - f); } this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert(); this.camera.updateMatrixWorld();
     env.uPxH.value = (this.h * this.dpr) / (2 * Math.tan((this.camera.fov * Math.PI) / 360));
     r.setRenderTarget(this.hdr); r.clear(true, true, false); r.render(this.scene, this.camera);
     let src: THREE.Texture = this.hdr.texture, sw = this.hdr.width, sh = this.hdr.height;

@@ -49,3 +49,8 @@ These are frame intervals capped by the display. Render plus readback on the pho
 - Any real phone. Xcode is not installed, so the iOS Simulator was not available either.
 - After a lost WebGL context the picture comes back, but the console prints harmless "object does not belong to this context" warnings.
 - Rotating a phone between portrait and landscape reloads the page and returns to the same place in the story.
+
+## iPhone Simulator pass (2026-12-25)
+- iPhone 18 Pro simulator, real Safari, live site scrolled by finger from start to end: every scene passed through drew correctly (3.4 s sheet: `docs/evidence/iphone-simulator-pass.jpg`), the letter is clean, a note opens and closes on tap, a short scroll back from the end undoes the finale.
+- Found: at the very end Safari brings its bottom bar back and it cut the notes of the two front bouquets. Fixed: `makeRoom` in `src/main.ts` and `Engine.bar` shrink the finale from the line of the name down while the bar is visible. Before and after: `docs/evidence/iphone-simulator-finale-bar.jpg`. Checked with the bar hidden and shown. Not deployed yet.
+- The simulator uses the Mac's GPU, so it says nothing about smoothness on a real iPhone.
