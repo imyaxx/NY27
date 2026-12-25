@@ -89,9 +89,11 @@ canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = 
   // The loader is the envelope itself: it is woven out of words while the garden is being grown.
   const weave = () => { if (done) return; const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; shown += (goal - shown) * (1 - Math.exp(-dt * 7)); story.letter.s.weave = shown; title.style.opacity = String(0.15 + 0.85 * shown); story.update(0, dt); story.onlyLetter(() => eng.render()); };
   await story.build(async (k) => { goal = Math.max(0.04, k); weave(); await new Promise((r) => requestAnimationFrame(r)); });
-  goal = 1; story.letter.s.weave = 1; done = true; title.style.opacity = ''; words(); story.tl.progress(1).progress(0);
+  goal = 1; done = true; words(); story.tl.progress(1).progress(0);
   const tw = gsap.fromTo(pos, { u: 0 }, { u: TOTAL, ease: 'none', scrollTrigger: { trigger: page, start: 'top top', end: () => '+=' + TOTAL * unit(), scrub: calm ? true : touch ? 0.25 : 0.6, invalidateOnRefresh: true } }), stg = tw.scrollTrigger!, settle = () => { if (!calm) stg.getTween?.()?.progress?.(1); }; stg.update(); settle(); pos.u = stg.progress * TOTAL;
   const back = sessionStorage.getItem('ny-u'); if (back) { sessionStorage.removeItem('ny-u'); scrollTo(0, +back * unit()); ScrollTrigger.update(); settle(); pos.u = +back; }
+  // Whatever is still unwoven is finished in motion, never in one jump.
+  const from = shown, op = 0.15 + 0.85 * shown, rest = { k: 0 }, lit = () => { story.letter.s.weave = from + (1 - from) * rest.k; story.intro = rest.k; title.style.opacity = rest.k < 1 ? String(op + (1 - op) * rest.k) : ''; }; lit(); gsap.to(rest, { k: 1, duration: 0.5 + 0.9 * (1 - from), ease: 'sine.inOut', onUpdate: lit });
   ready = true; input(); gsap.ticker.add(frame); document.documentElement.classList.add('ready');
   let w = innerWidth, h = innerHeight, to = 0; addEventListener('resize', () => { if (touch && innerWidth === w) return; const p = stg.progress, ch = innerWidth !== w || innerHeight !== h; w = innerWidth; h = innerHeight; if (!ch) return; setHeight(); size(); ScrollTrigger.refresh(); scrollTo(0, p * TOTAL * unit()); gov.skip = 40; clearTimeout(to); to = window.setTimeout(() => { if (w / h < 0.8 !== portrait && !(window as any).__still) { sessionStorage.setItem('ny-u', String(p * TOTAL)); location.reload(); } }, 700); });
   if (import.meta.env.DEV) (window as any).ny = { story, eng, pos, gov, q, THREE, set u(x: number | null) { override = x; }, draw, size, unit,

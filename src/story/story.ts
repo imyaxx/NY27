@@ -166,6 +166,7 @@ export class Story {
   active(u: number) { for (const s of this.spans) if (u >= s.a && u <= s.b && this.b[s.n].s.birth > 0.9) return s.n; return 0; }
 
   /** While the garden is still being built, nothing but the envelope may be seen. */
+  /** 0 while loading, 1 when the opening scene is fully lit. */ intro = 1;
   onlyLetter(draw: () => void) { const c = this.eng.scene.children, v = c.map((o) => o.visible); c.forEach((o) => { if (o !== this.letter.group) o.visible = false; }); draw(); c.forEach((o, i) => (o.visible = v[i])); }
 
   /** Everything on screen, from the story position u and the idle clock. */
@@ -173,7 +174,7 @@ export class Story {
     this.time += dt; const t = this.time, { rig: r, eng, look: l } = this; env.uTime.value = t; if (this.tl) this.tl.time(clamp(u, 0, this.total)); env.uFogD.value = l.fog; env.uWind.value = l.wind; env.uFogC.value.set(0, 0, 0);
     const cam = eng.camera, tan = Math.tan((cam.fov * Math.PI) / 360), D = Math.max(r.h / 2 / tan, r.w / 2 / tan / (this.m ? Math.min(cam.aspect, 0.485) : cam.aspect)), px = env.uPointer.value; const az = r.az + px.x * 0.05, el = r.el - px.y * 0.025; this.lp.set(r.x, r.y, r.z); this.camPos.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(D).add(this.lp); if (this.ground?.s.show > 0.01) { const gy = this.T0.y + 0.35; if (this.camPos.y < gy && this.lp.y < this.T0.y + 9) this.camPos.y = gy; }
     cam.position.copy(this.camPos); cam.lookAt(this.lp); cam.near = Math.max(0.03, D * 0.02); cam.far = Math.max(60, D * 8); const wide = cam.aspect > 1.05 ? 1 : 0; eng.shift.set(r.sx * wide, r.sy);
-    eng.look.glowA.value.setRGB(l.ar, l.ag, l.ab); eng.look.glowB.value.setRGB(l.br, l.bg, l.bb); eng.look.posA.value.set(l.ax + r.sx * wide, l.ay, 0.62); eng.look.posB.value.set(l.bx - r.sx, l.by, 0.7); eng.look.flash.value = this.calm ? 0 : l.flash;
+    eng.look.glowA.value.setRGB(l.ar, l.ag, l.ab).multiplyScalar(this.intro); eng.look.glowB.value.setRGB(l.br, l.bg, l.bb).multiplyScalar(this.intro); eng.look.posA.value.set(l.ax + r.sx * wide, l.ay, 0.62); eng.look.posB.value.set(l.bx - r.sx, l.by, 0.7); eng.look.flash.value = this.calm ? 0 : l.flash;
     this.letter.update(t); if (!this.tl) return; (this.b[16] as any).quiet = lerp(1, 0.4, clamp((u - 79.6) / 1.8));
     for (let i = 1; i <= 16; i++) { const b = this.b[i], s = b.s; b.group.visible = (s.birth > 0.0005 || (i === 1 && (b as Roses).pre.r > 0.001 && u < 9)) && s.exit < 0.999 && !(i === 12 || i === 13 ? u > 71.8 : false); s.time = t; b.spin = this.spin[i] || 0; if (b.group.visible) b.update(); }
     const so = this.solo; so.group.visible = this.soloS.r > 0.001 && u < this.soloHide; if (so.group.visible) { so.resetHeads(); so.heads.forEach((h, i) => { if (!i) { h.stem = this.soloS.r; return; } const k = clamp(this.soloS.r * 2 - i * 0.12); h.s *= 0.3 + 0.7 * k; h.open = k; h.reveal = k; }); so.push(); }
@@ -184,6 +185,6 @@ export class Story {
     this.year.update(t); this.name.update(t); const c = this.clockS; this.hands.visible = c.k > 0.001 && c.gone < 0.999; this.ticks.u.uFront.value = c.k; this.ticks.u.uGain.value = 1.8 * (1 - c.gone); const tk = lerp(-TAU * 2.0, 0, c.turn); this.hM.mesh.rotation.z = -tk; this.hH.mesh.rotation.z = -tk / 12 ; this.hM.u.uGrow.value = this.hH.u.uGrow.value = c.k; this.hM.u.uGain.value = this.hH.u.uGain.value = 1.1 * (1 - c.gone); this.hands.scale.setScalar(1 + c.gone * 0.6);
     this.air.update(this.calm ? dt * 0.4 : dt, this.lp.clone().lerp(cam.position, 0.45)); this.field.update(t, 0);
     // the butterfly
-    this.fly.s.on = this.flyS.on; if (this.flyS.on > 0.01) { const R = this.route; let i = 0; while (i < R.length - 2 && u > R[i + 1].t) i++; const k = clamp((u - R[i].t) / (R[i + 1].t - R[i].t)), f = (i + k * k * (3 - 2 * k)) / (R.length - 1); this.flyPath.getPoint(f, this.q3); this.flyPath.getTangent(f, this.lastFly); this.fly.update(this.q3, this.lastFly, t, this.m ? 0.42 : 0.5); }
+    this.fly.s.on = this.flyS.on; this.fly.group.visible = this.flyS.on > 0.01; if (this.flyS.on > 0.01) { const R = this.route; let i = 0; while (i < R.length - 2 && u > R[i + 1].t) i++; const k = clamp((u - R[i].t) / (R[i + 1].t - R[i].t)), f = (i + k * k * (3 - 2 * k)) / (R.length - 1); this.flyPath.getPoint(f, this.q3); this.flyPath.getTangent(f, this.lastFly); this.fly.update(this.q3, this.lastFly, t, this.m ? 0.42 : 0.5); }
   }
 }
