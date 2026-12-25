@@ -7,7 +7,7 @@ export function pickQuality(): Quality {
   const weak = (navigator.hardwareConcurrency || 8) <= 4 || ((navigator as any).deviceMemory || 8) <= 3;
   const tier = (u as any) || (mobile ? (weak ? 'low' : 'mid') : weak ? 'mid' : 'high');
   const d = window.devicePixelRatio || 1;
-  if (tier === 'high') return { tier, dpr: Math.min(d, 2), samples: 4, bloomMips: 6, density: 1, glyph: 1, grid: 1, air: 1, mobile };
-  if (tier === 'mid') return { tier, dpr: Math.min(d, 2), samples: 4, bloomMips: 5, density: 0.42, glyph: 1.5, grid: 0.75, air: 0.5, mobile };
-  return { tier: 'low', dpr: Math.min(d, 1.5), samples: 2, bloomMips: 4, density: 0.26, glyph: 1.9, grid: 0.6, air: 0.3, mobile };
+  if (tier === 'high') return { tier, dpr: Math.min(Math.max(d, 1.5), 2), samples: 4, bloomMips: 6, density: 1, glyph: 0.9, grid: 1, air: 1, mobile };
+  if (tier === 'mid') return { tier, dpr: Math.min(d, 3), samples: 4, bloomMips: 6, density: 0.42, glyph: 1.12, grid: 0.9, air: 0.5, mobile };
+  return { tier: 'low', dpr: Math.min(d, 2), samples: 4, bloomMips: 5, density: 0.26, glyph: 1.5, grid: 0.6, air: 0.3, mobile };
 }

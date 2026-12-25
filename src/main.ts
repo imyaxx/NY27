@@ -21,9 +21,22 @@ const eng = new Engine(canvas, q), story = new Story(eng, q, portrait, calm), po
 eng.camera.fov = portrait ? 34 : 30;
 const size = () => eng.resize(canvas.clientWidth, canvas.clientHeight, q.dpr * scale);
 
-/** Frame governor: resolution goes first, never the flowers. */
-const gov = { sum: 0, n: 0, good: 0, steps: [1, 0.85, 0.72, 0.6, 0.5], i: 0, skip: 90, max: 0, log: [] as number[] };
-const govern = (ms: number) => { if (gov.skip-- > 0 || ms > 250) return; gov.sum += ms; if (++gov.n < 45) return; const a = gov.sum / gov.n; gov.sum = gov.n = 0; if (a > 19.5 && gov.i < gov.steps.length - 1) { gov.i++; gov.good = 0; } else if (a < 17.4 && gov.i > gov.max && ++gov.good > 10) { gov.i--; gov.good = 0; gov.max = gov.i + 1; } else return; scale = gov.steps[gov.i]; gov.skip = 20; size(); };
+/**
+ * Frame governor: resolution goes first, never the flowers.
+ * A phone in Low Power Mode is held at 30 fps by the system, and fewer pixels cannot change that. So when the lowest step
+ * is not clearly faster than the full one, sharpness comes back and stays until frames get much slower still.
+ */
+const gov = { sum: 0, n: 0, good: 0, steps: [1, 0.85, 0.74, 0.64], i: 0, skip: 90, max: 0, from: 0, hold: 0 };
+const govern = (ms: number) => {
+  if (gov.skip-- > 0 || ms > 250) return; gov.sum += ms; if (++gov.n < 45) return;
+  const a = gov.sum / gov.n, last = gov.steps.length - 1; gov.sum = gov.n = 0;
+  if (gov.hold && a < gov.hold * 1.4) return;
+  if (gov.i === last && gov.from && a > gov.from * 0.85) { gov.i = 0; gov.hold = a; gov.from = 0; }
+  else if (a > 19.5 && gov.i < last) { if (!gov.i) gov.from = a; gov.hold = 0; gov.i++; gov.good = 0; }
+  else if (a < 17.4 && gov.i > gov.max && ++gov.good > 10) { gov.i--; gov.good = 0; gov.max = gov.i + 1; gov.from = 0; }
+  else return;
+  scale = gov.steps[gov.i]; gov.skip = 20; size();
+};
 
 const pt = { x: 0, y: 0, tx: 0, ty: 0, gust: 0 };
 const frame = (_t: number, ms: number) => {

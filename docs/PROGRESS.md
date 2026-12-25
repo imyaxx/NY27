@@ -25,6 +25,13 @@ Updated 2026-12-25. The whole story is built and runs from the letter to the fin
 
 These are frame intervals capped by the display. Render plus readback on the phone layout costs 1.1 to 3.1 ms before the finale and 3.8 to 5.1 ms in it, on this Mac. A phone is slower; that is not measured.
 
+## Sharpness pass, 2026-12-25 (Alikhan saw a pixelated picture on his phone)
+- Phone drew at 2x on a 3x screen: now up to 3x. Characters on the phone were 1.5 times larger and 2.25 times fewer: now 1.12.
+- Character edges were two pixels wide, so 4 coverage samples showed as dither: now one pixel.
+- The governor halved resolution for any 30 fps phone, including Low Power Mode, and kept it: now it restores sharpness when fewer pixels do not help, and never goes under 0.64. Checked with a simulated frame sequence, not on a phone.
+- Render plus readback on this Mac: phone at 3x 1.6 to 3.5 ms, finale 5.1 ms (2.0M triangles). Desktop at 2x 2.5 to 6.3 ms, finale 10.6 ms (5.1M triangles), so the desktop finale may fall under 120 fps.
+- Pictures: `evidence/phone-sharpness-before.jpg` (enlarged twice), `evidence/phone-sharpness-after.jpg` (3x, not enlarged).
+
 ## Safari engine on this Mac (WKWebView, macOS 27.3.1, production build, 393x852 at 2x)
 - 16 positions look right (`evidence/safari-engine-phone.jpg`). No JavaScript errors or warnings.
 - Whole page down and up: 16.7 ms average, 20 ms worst, at a 60 Hz cap. Load about 4.4 s.

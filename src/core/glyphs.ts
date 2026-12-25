@@ -79,9 +79,9 @@ uniform sampler2D uAtlas;
 float glyphAlpha(float cell, vec2 q, float px, float bold){
   vec2 c = vec2(mod(cell + .5, 16.) - .5, floor((cell + .5) / 16.));
   vec2 uv = (c + clamp(q, .02, .98)) / vec2(16., 8.);
-  float lod = max(0., log2(64. / max(px, 1.)) - .35);
+  float lod = max(0., log2(64. / max(px, 1.)) - .7);
   float d = textureLod(uAtlas, uv, min(lod, 3.)).r - .5 + bold;
-  float w = clamp(3.6 / max(px, 1.), .03, .5);
+  float w = clamp(2. / max(px, 1.), .02, .5); // an edge about one pixel wide, so coverage has no visible dither
   float a = smoothstep(-w, w, d);
   float dotA = smoothstep(.5, .28, length(q - .5));
   return mix(dotA * .8, a, smoothstep(4., 8., px));
