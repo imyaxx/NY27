@@ -8,7 +8,7 @@ import { back, lerp, outCubic } from '../core/rng';
 
 /** 1. Pink roses in smoke tulle. Born from the heart of a single macro rose. */
 export class Roses extends Bouquet {
-  name = 'Pink roses'; text = 'for you'; tulle: any[]; satin: any;
+  name = 'Pink roses'; /** The single macro rose of scene 2 is this very flower. */ pre = { r: 1, o: 1 }; text = 'for you'; tulle: any[]; satin: any;
   make() {
     const f = (this.flora = new Flora(this.q, 11, { exit: 2, scatter: 0, ao: [0, 0.62, 0, 1.12], rimC: '#ffd9ec', rim: 0.75, trans: 0.3, body: 0.15, gain: 1.9, glint: 1.4, spread: 0.6 }));
     const T = 'daniya ', pal = [['#ff0070', '#ff1a8a', '#ff8ccc'], ['#e00058', '#f50a78', '#ff5aae'], ['#ff2a90', '#ff55ac', '#ffb0dc'], ['#c00054', '#e00a70', '#ff4da6'], ['#ff5f8f', '#ff8fb6', '#ffd9e6']];
@@ -32,7 +32,7 @@ export class Roses extends Bouquet {
     const f = this.flora, breath = Math.sin(t * 0.8) * 0.006;
     f.heads.forEach((h, i) => {
       const s = f.specs[i], o = s.order || 0, x = h.x, y = h.y, z = h.z;
-      if (s.tag === 'hero') { h.open = lerp(1, 0.94, ss(0, 0.5, b)) + breath * 3; h.stem = ss(0.04, 0.3, b); return; }
+      if (s.tag === 'hero') { h.open = lerp(1, 0.94, ss(0, 0.5, b)) + breath * 3; h.open *= this.pre.o; h.reveal = this.pre.r; h.stem = ss(0.04, 0.3, b); return; }
       if (s.tag === 'rose') { // arrives as a bud on an arc, then opens
         const a = 0.24 + o * 0.022, k = seg(a, a + 0.2, b), e = outCubic(k), op = ss(a + 0.1, a + 0.36, b), side = Math.sign(x) || 1;
         h.x = lerp(x * 2.6 + side * 0.6, x, e); h.y = lerp(y + 1.1 + o * 0.03, y, e) + Math.sin(e * 3.14) * 0.25; h.z = lerp(z + 1.2, z, e); h.s *= lerp(0.25, 1, e) * (1 + breath); h.reveal = clamp(k * 5); h.open = op; h.stem = e; h.glow = (1 - op) * 0.35 * h.reveal;

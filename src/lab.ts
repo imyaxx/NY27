@@ -6,12 +6,20 @@ import { env } from './core/env';
 import { buildAtlas } from './core/glyphs';
 import { pickQuality } from './core/quality';
 import { BOUQUETS } from './bouquets';
-import type { Bouquet } from './bouquets/bouquet';
+
+import { Figure, gallop, loadModel, stand, WOLF, MOROZ, SNOW, SLEIGH } from './world/figure';
+import { Tree } from './world/tree';
 
 const q = pickQuality(), eng = new Engine(document.getElementById('c') as HTMLCanvasElement, q);
-const st = { b: 1, birth: 1, exit: 0, wave: 0, tap: 0, az: 0, el: 0.1, d: 1, time: 3, w: 0, h: 0 };
-let cur: Bouquet;
-const load = (n: number) => { cur?.dispose(); if (cur) eng.scene.remove(cur.group); const t = performance.now(); cur = new BOUQUETS[n](q).build(); eng.scene.add(cur.group); console.info('built', n, cur.glyphCount(), Math.round(performance.now() - t) + 'ms'); };
+const st = { b: 1, birth: 1, exit: 0, wave: 0, tap: 0, az: 0, el: 0.1, d: 1, time: 3, w: 0, h: 0, deco: 1, star: 1, garland: 1, gifts: 1, d2: 1 } as any;
+let cur: any; const mods: any = {};
+const OBJ: Record<string, () => any> = {
+  tree: () => { const t = new Tree(q); return { group: t.group, box: { w: 5.6, top: 7.6, bottom: -0.3 }, glow: '#04140c', update() { Object.assign(t.s, { grow: st.birth, deco: st.deco, star: st.star, garland: st.garland, gifts: st.gifts }); t.update(st.time); t.group.rotation.y = (this as any).spin; }, dispose() {}, glyphCount: () => t.body.count() }; },
+  wolf: () => { const f = new Figure(mods.wolf, q, WOLF); return { group: f.group, box: { w: 2.8, top: 1.7, bottom: -0.1 }, glow: '#060c1c', update() { gallop(f, st.wave, st.exit, st.time); f.u.uForm.value = st.birth; f.group.rotation.y = cur.spin; }, dispose() {}, glyphCount: () => 0 }; },
+  ...Object.fromEntries(([['moroz', MOROZ, 2.6], ['snegurochka', SNOW, 2.3]] as any[]).map(([n, sk, h]) => [n, () => { const f = new Figure(mods[n], q, sk); f.u.uLamp.value.set(...(n === 'moroz' ? [-0.55, 2.27, 0.42] : [0.46, 2.0, 0.37]) as [number, number, number], 0.5); return { group: f.group, box: { w: 1.7, top: h * st.d2, bottom: st.d2 < 1 ? 1.0 : -0.1 }, glow: '#0a0c1c', update() { stand(f, st.time, st.exit); f.u.uForm.value = st.birth; f.group.rotation.y = cur.spin; }, dispose() {}, glyphCount: () => 0 }; }])),
+  sleigh: () => { const f = new Figure(mods.sleigh, q, SLEIGH); return { group: f.group, box: { w: 3.6, top: 2.4, bottom: -0.1 }, glow: '#140408', update() { f.group.rotation.y = cur.spin; }, dispose() {}, glyphCount: () => 0 }; },
+};
+const load = (n: any) => { cur?.dispose(); if (cur) eng.scene.remove(cur.group); const t = performance.now(); cur = OBJ[n] ? OBJ[n]() : new BOUQUETS[n](q).build(); cur.s ??= {}; eng.scene.add(cur.group); console.info('built', n, cur.glyphCount(), Math.round(performance.now() - t) + 'ms'); };
 const frame = () => {
   env.uTime.value = st.time; Object.assign(cur.s, { birth: st.birth, exit: st.exit, wave: st.wave, time: st.time }); cur.tap = st.tap; cur.spin = st.az; cur.update();
   const { w, top, bottom } = cur.box, cy = (top + bottom) / 2, t = Math.tan((eng.camera.fov * Math.PI) / 360), D = Math.max((top - bottom) / 2 / t, w / 2 / t / eng.camera.aspect) * 1.12 * st.d + 0.6;
@@ -33,7 +41,7 @@ const lab = {
 (window as any).lab = lab;
 (async () => {
   await document.fonts.load('40px "La Belle Aurore"'); env.uAtlas.value = await buildAtlas(); size(innerWidth, innerHeight);
-  const p = new URLSearchParams(location.search); st.b = +(p.get('b') || 1); load(st.b); (window as any).ready = true;
+  const p = new URLSearchParams(location.search); st.b = p.get('o') || +(p.get('b') || 1); for (const n of ['wolf', 'moroz', 'snegurochka', 'sleigh']) mods[n] = await loadModel(n); load(st.b); (window as any).ready = true;
   const loop = () => { if (!(window as any).hold) { st.time += 0.016; frame(); } requestAnimationFrame(loop); }; loop(); await wait();
 })();
 addEventListener('resize', () => size(innerWidth, innerHeight));

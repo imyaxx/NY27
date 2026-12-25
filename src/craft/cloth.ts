@@ -87,6 +87,10 @@ export class Cloth {
     else { const rows = Math.max(1, Math.round(lv / rh)); for (let j = 0; j < rows; j++) { const v = (j + 0.5) / rows, cols = Math.max(1, Math.round(lenU(v) / cw)), t0 = this.tp; this.tp += cols + 1; for (let i = 0; i < cols; i++) put((i + 0.5) / cols, v, i, cols, t0); } }
     return this;
   }
+  /** One loose character, for things that are not surfaces: needles, frost, seeds. */
+  point(p: THREE.Vector3, n: THREE.Vector3, t: THREE.Vector3, c: RGB, order: number, sway: number, cell: number, size: number, from: THREE.Vector3 = p) {
+    const G = this.gl; G.pos.push(p.x, p.y, p.z); G.pos0.push(from.x, from.y, from.z); G.n.push(n.x, n.y, n.z); G.t.push(t.x, t.y, t.z); G.c.push(c[0], c[1], c[2], 1); G.f.push(order, sway); G.m.push(cell, Math.min(255, (size / 0.2) * 255), this.r() * 255, cell & 127); return this;
+  }
   build() {
     const f = (a: number[], n: number) => new THREE.InstancedBufferAttribute(new Float32Array(a), n);
     if (this.mesh.idx.length) {

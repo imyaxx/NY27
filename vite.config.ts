@@ -24,6 +24,7 @@ const capture = () => ({
 });
 
 export default defineConfig({
+  base: './',
   plugins: [capture()],
   server: { host: true, port: 5227, strictPort: false },
   build: { target: 'es2022', chunkSizeWarningLimit: 1200 },

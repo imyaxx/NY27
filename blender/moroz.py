@@ -5,7 +5,7 @@ BONES = ['body', 'head', 'armR', 'armL', 'hem']
 def face(s, z, y, w, rosy=.03, big=1.0, nose=.028):
     s.ell((0, y, z), (w, w * 1.06, w * 1.24), 2, 'head'); s.ell((0, y - w * 1.02, z - w * .12), (nose * .8, nose, nose * .85), 10 if nose > .02 else 2, 'head')
     s.limb([(0, y - w * .96, z + w * .22, nose * .42), (0, y - w * 1.08, z - w * .02, nose * .6)], 2, 'head', 8)
-    for x in (-1, 1): s.ell((x * w * .56, y - w * .76, z - w * .2), (w * .3, w * .2, w * .24), 10, 'head'); s.ell((x * w * .4, y - w * .965, z + w * .17), (w * .125 * big, w * .06, w * .085 * big), 8, 'head', (0, 0, x * .35), True, 14); s.ell((x * w * .37, y - w * 1.03, z + w * .2), (w * .028, w * .02, w * .028), 1, 'head', detail=True, seg=8)
+    for x in (-1, 1): s.ell((x * w * .56, y - w * .76, z - w * .2), (w * .3, w * .2, w * .24), 10, 'head'); s.ell((x * w * .4, y - w * .965, z + w * .17), (w * .125 * big, w * .06, w * .105 * big), 8, 'head', (0, 0, x * .35), True, 14); s.ell((x * w * .37, y - w * 1.035, z + w * .215), (w * .036, w * .02, w * .036), 1, 'head', detail=True, seg=8)
 def staff(s, x, y, h, top, bone):
     s.limb([(x, y, .0, .017), (x, y, h * .5, .019), (x, y, h, .016)], 6, bone, 12, True)
     for i in range(22):  # a ribbon of frost winds up the shaft
@@ -26,7 +26,7 @@ def moroz():
         E = Vector(el); H = Vector(h); d = (H - E).normalized(); S = Vector((x * .25, .0, 1.33)); s.limb([(*S, .115), (*((S + E) / 2 + Vector((x * .02, .02, 0))), .108), (*E, .105), (*(E + (H - E) * .55), .108), (*(H - d * .07), .115)], 0, b, 20)
         c = H - d * .045; bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=10, radius=1); bm.transform(Matrix.Translation(c) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((.132, .132, .06, 1))); s.add(bm, 1, b)
         s.ell(H + d * .045, (.062, .07, .072), 5, b); s.limb([(*(H + d * .03 + Vector((-x * .035, 0, .03))), .03), (*(H + d * .075 + Vector((-x * .055, 0, .035))), .024)], 5, b, 10)
-    face(s, 1.625, -.03, .122); 
+    face(s, 1.625, -.03, .122, big=1.25); 
     for x in (-1, 1): s.limb([(x * .018, -.165, 1.678, .015), (x * .06, -.16, 1.70, .019), (x * .105, -.115, 1.685, .007)], 3, 'head', 8)
     # beard: a deep falling mass built from locks
     s.loft([(1.6, .118, .07, 0, -.07), (1.52, .15, .1, 0, -.115), (1.4, .17, .105, 0, -.185), (1.25, .155, .085, 0, -.26), (1.1, .115, .06, 0, -.31), (.97, .06, .035, 0, -.33), (.9, .012, .012, 0, -.335)][::-1], 3, 'head', 40)
@@ -51,7 +51,7 @@ def snegurochka():
     for x, b, el, h in ((1, 'armR', (.33, -.09, 1.03), (.43, -.32, 1.12)), (-1, 'armL', (-.3, -.08, .98), (-.17, -.29, .98))):
         E = Vector(el); H = Vector(h); d = (H - E).normalized(); S = Vector((x * .155, 0, 1.265)); s.limb([(*S, .07), (*((S + E) / 2 + Vector((x * .015, .015, 0))), .064), (*E, .062), (*(E + (H - E) * .55), .068), (*(H - d * .06), .08)], 0, b, 18)
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=10, radius=1); bm.transform(Matrix.Translation(H - d * .04) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((.093, .093, .045, 1))); s.add(bm, 1, b); s.ell(H + d * .03, (.042, .05, .052), 5, b); s.limb([(*(H + d * .02 + Vector((-x * .025, 0, .02))), .021), (*(H + d * .055 + Vector((-x * .038, 0, .026))), .016)], 5, b, 10)
-    face(s, 1.545, -.02, .097, big=1.35, nose=.0135); s.ell((0, -.118, 1.496), (.021, .009, .0075), 10, 'head', detail=True, seg=10)
+    face(s, 1.545, -.02, .097, big=1.75, nose=.0135); s.limb([(-.027, -.112, 1.501, .002), (-.012, -.119, 1.494, .0058), (0, -.12, 1.493, .0052), (.012, -.119, 1.494, .0058), (.027, -.112, 1.501, .002)], 10, 'head', 8, True)
     for x in (-1, 1): s.limb([(x * .020, -.121, 1.600, .003), (x * .044, -.114, 1.604, .0036), (x * .070, -.092, 1.587, .002)], 3, 'head', 6, True)
     s.ell((0, .028, 1.56), (.108, .102, .13), 3, 'head')
     for x in (-1, 1): s.limb([(0, -.085, 1.655, .022), (x * .055, -.088, 1.635, .024), (x * .092, -.05, 1.58, .022), (x * .098, -.01, 1.5, .02)], 3, 'head', 10)
@@ -76,7 +76,7 @@ def snegurochka():
     for k, u in enumerate((-.62, -.32, 0, .32, .62)): i = int((u + 1) / 2 * N); x, y, z = F[i][3]; s.ell((x, y - .006, z), (.013, .009, .02 if k != 2 else .034), 7, 'head', detail=True, seg=10)
     for x in (-1, 1):
         for i in range(5): s.ell((x * (.103 + .004 * i), -.045, 1.5 - i * .022), (.007, .007, .009), 12, 'head', detail=True, seg=8)
-    staff(s, .46, -.375, 1.86, 6, 'armR')
+    staff(s, .46, -.375, 1.86, 12, 'armR')
     def rec(reg, p, n):
         x, y, z = p
         if reg == 11: return 4 if z > 1.6 and math.sin(x * 105) * math.sin(z * 105) > .62 else 11
