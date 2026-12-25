@@ -3,7 +3,7 @@ import type { Thread, Mote } from '../craft/light';
 import * as THREE from 'three';
 /** 16. A bouquet of fireworks in midnight paper. Every flower is an explosion that does not fade. */
 export class Fireworks extends Bouquet {
-  name = 'Fireworks bouquet'; text = 'Daniya, 2027 is yours'; glow = '#0a0820'; paper: any[]; holo: any; st: any; parts: { th: any; mo: any; o: number }[] = []; box = { w: 3.1, top: 2.5, bottom: -1.1 };
+  name = 'Fireworks bouquet'; text = 'Daniya, 2027 is yours'; glow = '#0a0820'; quiet = 1; paper: any[]; holo: any; st: any; parts: { th: any; mo: any; o: number }[] = []; box = { w: 3.1, top: 2.5, bottom: -1.1 };
   make() {
     const f = (this.flora = new Flora(this.q, 176, { exit: 7, scatter: 0, ao: [0, 0.4, 0, 0.9], rimC: '#fff0c0', rim: 0.6, body: 0.15, gain: 1.8, glint: 2 })), r = f.r, S: Thread[] = [], d = this.q.density;
     const pal = [['#ffb020', '#fff0b0'], ['#ff1a8a', '#ffc0e4'], ['#10c8ff', '#d0faff'], ['#f0f0ff', '#ffffff'], ['#ff5a1a', '#ffe08a'], ['#9a4aff', '#e8d0ff'], ['#2affb0', '#e0fff0']];
@@ -25,6 +25,6 @@ export class Fireworks extends Bouquet {
   }
   pose(b: number, t: number) {
     const f = this.flora; f.heads.forEach((h, i) => { const k = ss(0.02 + (i % 9) * 0.02, 0.3 + (i % 9) * 0.02, b); h.reveal = k; h.open = k; h.s *= 0.4 + 0.6 * k; }); this.paper.forEach((c, i) => c.set(ss(0.0 + i * 0.05, 0.26 + i * 0.05, b), ss(0.08 + i * 0.05, 0.4 + i * 0.05, b))); this.holo.set(seg(0.72, 0.95, b)); this.st.u.uGrow.value = seg(0.05, 0.66, b);
-    for (const p of this.parts) { const a = 0.24 + p.o * 0.036, k = seg(a, a + 0.24, b), e = 1 - Math.pow(1 - k, 3), pulse = 0.86 + 0.14 * Math.sin(t * 1.3 + p.o * 1.7), fl = 1 + 5 * Math.exp(-k * 9) * (k > 0 ? 1 : 0); p.th.u.uGrow.value = e; p.th.u.uGain.value = 0.8 * pulse * fl; p.mo.u.uPose.value = k; p.mo.u.uFront.value = clamp(k * 5); p.mo.u.uGain.value = 1.2 * pulse * Math.sqrt(fl); p.mo.mesh.visible = p.th.mesh.visible = k > 0; p.th.u.uPull.value = 0; if (this.s.exit > 0 || this.tap > 0) p.th.u.uGrow.value = e * (1 - ss(0, 0.5, Math.max(this.s.exit, this.tap))); }
+    for (const p of this.parts) { const a = 0.24 + p.o * 0.036, k = seg(a, a + 0.24, b), e = 1 - Math.pow(1 - k, 3), pulse = 0.86 + 0.14 * Math.sin(t * 1.3 + p.o * 1.7), fl = 1 + 5 * Math.exp(-k * 9) * (k > 0 ? 1 : 0); p.th.u.uGrow.value = e; p.th.u.uGain.value = 0.8 * pulse * fl * this.quiet; p.mo.u.uPose.value = k; p.mo.u.uFront.value = clamp(k * 5); p.mo.u.uGain.value = 1.2 * pulse * Math.sqrt(fl) * this.quiet; p.mo.mesh.visible = p.th.mesh.visible = k > 0; p.th.u.uPull.value = 0; if (this.s.exit > 0 || this.tap > 0) p.th.u.uGrow.value = e * (1 - ss(0, 0.5, Math.max(this.s.exit, this.tap))); }
   }
 }

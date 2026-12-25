@@ -33,13 +33,13 @@ body { overflow-x: clip; touch-action: pan-y; -webkit-tap-highlight-color: trans
   .t { font-size: clamp(5rem, 27vw, 13rem); }
   .t-title { top: auto; bottom: calc(2.2rem + var(--sb)); transform: none; font-size: clamp(4.4rem, 23.5vw, 12rem); }
   .t-title .n { margin-left: .18em; }
-  .t-for { top: auto; bottom: calc(2rem + var(--sb)); transform: none; font-size: clamp(4.4rem, 25vw, 12rem); }
+  .t-for { top: calc(1.8rem + var(--st)); bottom: auto; transform: none; font-size: clamp(4.4rem, 25vw, 12rem); }
   .t-for .i { margin-left: .25em; }
   .t-hint { left: 0; right: 0; text-align: center; font-size: .78rem; bottom: calc(2rem + var(--sb)); }
-  .t-wild { bottom: auto; top: calc(1.6rem + var(--st)); }
+  .t-wild { left: auto; right: calc(var(--edge) + var(--sr)); }
   .t-winter { bottom: auto; top: calc(1.8rem + var(--st)); font-size: clamp(4.6rem, 25vw, 12rem); }
   .t-wish { font-size: clamp(4rem, 22vw, 11rem); }
-  .t-happy { font-size: clamp(2.5rem, 13vw, 7rem); top: calc(var(--st) + 7svh); line-height: .95; }
+  .t-happy { font-size: clamp(2.5rem, 13vw, 7rem); top: calc(var(--st) + 4svh); line-height: .95; }
   .t-happy .w { display: block; }
 }
 @media (max-height: 480px) and (min-aspect-ratio: 4/5) { .t { font-size: 24svh; } .t-title, .t-for { font-size: 27svh; } .t-hint { font-size: .7rem; } .t-happy { font-size: 13svh; } #note .card { width: min(24rem, 60vw); } #note p { font-size: 2.6rem; } }
