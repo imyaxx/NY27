@@ -165,6 +165,9 @@ export class Story {
   /** The bouquet that is fully open right now, if any. */
   active(u: number) { for (const s of this.spans) if (u >= s.a && u <= s.b && this.b[s.n].s.birth > 0.9) return s.n; return 0; }
 
+  /** While the garden is still being built, nothing but the envelope may be seen. */
+  onlyLetter(draw: () => void) { const c = this.eng.scene.children, v = c.map((o) => o.visible); c.forEach((o) => { if (o !== this.letter.group) o.visible = false; }); draw(); c.forEach((o, i) => (o.visible = v[i])); }
+
   /** Everything on screen, from the story position u and the idle clock. */
   update(u: number, dt: number) {
     this.time += dt; const t = this.time, { rig: r, eng, look: l } = this; env.uTime.value = t; if (this.tl) this.tl.time(clamp(u, 0, this.total)); env.uFogD.value = l.fog; env.uWind.value = l.wind; env.uFogC.value.set(0, 0, 0);

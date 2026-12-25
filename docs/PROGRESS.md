@@ -1,0 +1,33 @@
+# Progress
+
+Updated 2026-12-25. The whole story is built and runs from the letter to the finale on desktop and phone layouts.
+
+## Where things are
+- `src/story/story.ts`: stations of all bouquets (`DESK`, `PHONE`), carriers between scenes, the one master timeline, camera.
+- `src/bouquets/`: 16 bouquets. `src/world/`: letter, tree, figures, sleigh, snow, field, flower words. `src/craft/`: cloth, wraps, notes, light, streams. `src/core/`: renderer, glyph atlas, quality tiers.
+- `blender/*.py`: sources of the wolf, Ded Moroz, Snegurochka and sleigh. Exports are in `public/models`.
+- Evidence: `docs/evidence`. Frame sheets: `ny.shots(name, [positions], w, h, dpr)` in the dev console, then `tools/sheet.sh name cols width`.
+
+## Run
+- `npm run dev`: port 5227. `npm run build`, then `npm run preview -- --port 5228`: the production build. Both are reachable from a phone on the same Wi-Fi.
+- `?q=low|mid|high` forces a quality tier. `?calm` (dev only) shows the reduced motion version.
+
+## Measured on 2026-12-25 (Apple M5 Pro, 120 Hz display)
+| What | Average | Worst | Frames over 25 ms |
+|---|---|---|---|
+| Desktop 1512x860 at 2x, high tier, 0 to 84 | 8.3 ms | 10.5 ms | 0 |
+| Same, finale 84 to 86 | 9.7 ms | 17.5 ms | 0 |
+| Production, phone layout 393x852 at 2x, whole page down and up | 8.33 ms | 10.4 ms | 0 |
+
+These are frame intervals capped by the display. Render plus readback on the phone layout costs 1.1 to 3.1 ms before the finale and 3.8 to 5.1 ms in it, on this Mac. A phone is slower; that is not measured.
+
+## Bugs found by checking
+- Reduced motion crashed the start of the page (fixed).
+- Sparks, snow and forest lights were culled and invisible (fixed).
+- The last loading frame showed every object at once (fixed).
+- The lamp of bouquet 14 ignored the bouquet's rotation, so it stayed dark on desktop (fixed).
+
+## Not proven
+- Any real phone, and Safari at all. Xcode is not installed, so the iOS Simulator was not available either.
+- After a lost WebGL context the picture comes back, but the console prints harmless "object does not belong to this context" warnings.
+- Rotating a phone between portrait and landscape reloads the page and returns to the same place in the story.

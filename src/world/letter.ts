@@ -30,7 +30,7 @@ export class Letter {
   }
   update(t: number) {
     const s = this.s; this.group.visible = s.gone < 0.999 || s.fade < 0.999; if (!this.group.visible) return; this.cloths.forEach((c) => c.set(s.weave)); this.seal.set(clamp(s.weave * 2 - 1)); this.seal.u.uExit.value = s.seal; this.sealG.scale.setScalar(1 + 0.04 * Math.sin(t * 2) * (1 - s.seal)); this.sealG.visible = s.seal < 0.999;
-    this.hinge.rotation.x = -s.open * 2.75; for (const c of [this.back, this.front, this.flap]) c.u.uExit.value = s.fade; const o = s.rise; this.paper.visible = s.weave > 0.98 && s.gone < 0.999; this.paper.position.set(0, ss(0, 0.55, o) * 1.5 - ss(0.45, 1, o) * 1.5, lerp(-0.1, 0, ss(0.3, 0.5, o)) + ss(0.42, 1, o) * 1.15); this.paper.rotation.x = -0.28 * Math.sin(ss(0.2, 1, o) * Math.PI); this.pu.k.value = s.gone; this.pu.lit.value = 0.32 + 0.5 * ss(0.3, 1, o);
+    this.hinge.rotation.x = -s.open * 2.75; for (const c of [this.back, this.front, this.flap]) c.u.uExit.value = s.fade; const o = s.rise; this.paper.visible = s.open > 0.001 && s.gone < 0.999; this.paper.position.set(0, ss(0, 0.55, o) * 1.5 - ss(0.45, 1, o) * 1.5, lerp(-0.1, 0, ss(0.3, 0.5, o)) + ss(0.42, 1, o) * 1.15); this.paper.rotation.x = -0.28 * Math.sin(ss(0.2, 1, o) * Math.PI); this.pu.k.value = s.gone; this.pu.lit.value = 0.32 + 0.5 * ss(0.3, 1, o);
     this.env.rotation.set(Math.sin(t * 0.5) * 0.03, Math.sin(t * 0.4) * 0.06 * (1 - ss(0.4, 1, o)), Math.sin(t * 0.37) * 0.015);
   }
 }
