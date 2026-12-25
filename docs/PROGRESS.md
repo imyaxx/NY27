@@ -52,7 +52,7 @@ These are frame intervals capped by the display. Render plus readback on the pho
 
 ## iPhone Simulator pass (2026-12-25)
 - iPhone 18 Pro simulator, real Safari, live site scrolled by finger from start to end: every scene passed through drew correctly (3.4 s sheet: `docs/evidence/iphone-simulator-pass.jpg`), the letter is clean, a note opens and closes on tap, a short scroll back from the end undoes the finale.
-- Found: at the very end Safari brings its bottom bar back and it cut the notes of the two front bouquets. Fixed: `makeRoom` in `src/main.ts` and `Engine.bar` shrink the finale from the line of the name down while the bar is visible. Before and after: `docs/evidence/iphone-simulator-finale-bar.jpg`. Checked with the bar hidden and shown. Not deployed yet.
+- Found: at the very end Safari brings its bottom bar back and it cut the notes of the two front bouquets. Fixed: `makeRoom` in `src/main.ts` and `Engine.bar` shrink the finale from the line of the name down while the bar is visible. Before and after: `docs/evidence/iphone-simulator-finale-bar.jpg`. Checked with the bar hidden and shown. Deployed on 2026-12-25.
 - The simulator uses the Mac's GPU, so it says nothing about smoothness on a real iPhone.
 
 ## Opening fix and full phone test (2026-12-25)
@@ -60,4 +60,5 @@ These are frame intervals capped by the display. Render plus readback on the pho
 - Fixed: the back grows from the middle, both side folds come together, the seal lands last (`src/world/letter.ts`); the rest is finished by a short tween with the title and glow (`src/main.ts`, `Story.intro`); the butterfly is hidden until its flight begins. `docs/evidence/iphone-opening-before-after.jpg` (top before, bottom after).
 - iPhone 18 Pro simulator, Safari, 1206x2262 canvas. Automatic scroll down, up, fast down, fast up. Before: 7080 frames, worst 20 ms. After: 3121 frames, worst 21 ms. No frame over 25 ms, no errors, no lost context, resolution never lowered. Ready in 1.5 s from a local server.
 - Touch (`docs/evidence/iphone-touch.jpg`): turning, scattering, returning from the home screen, rotating to landscape and back at the same place.
-- The simulator runs on the Mac's GPU: smoothness on a real iPhone is still unproven. Not deployed yet.
+- The simulator runs on the Mac's GPU: smoothness on a real iPhone is still unproven. Deployed on 2026-12-25 (`index-UNaKiIj7.js`, live file identical to `dist`); opening and finale checked on the live site in the simulator.
+- Known: when the reader goes back and reaches the end again, Safari may fold its bar but keep reporting the smaller viewport, so a black strip stays where the bar was until the next scroll. Seen with finger swipes in the simulator. Nothing is cut, the finale stays composed above it.
