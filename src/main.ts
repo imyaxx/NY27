@@ -42,7 +42,7 @@ function words() {
   });
 }
 
-const v = new THREE.Vector3();
+const v = new THREE.Vector3(), mid = new THREE.Vector3();
 const toScreen = (o: THREE.Object3D, dx = 0, dy = 0) => { o.updateWorldMatrix(true, false); v.set(dx, dy, 0).applyMatrix4(o.matrixWorld).project(eng.camera); return { x: (v.x * 0.5 + 0.5) * canvas.clientWidth, y: (0.5 - v.y * 0.5) * canvas.clientHeight }; };
 let lastFocus: HTMLElement | null = null;
 function openNote(n: number) {
@@ -61,8 +61,8 @@ function input() {
     if (e.pointerId !== id || !n) return; const dx = e.clientX - x0, dy = e.clientY - y0; if (!drag && Math.abs(dx) > 9 && Math.abs(dx) > Math.abs(dy) * 1.4) { drag = true; x0 = e.clientX; } if (drag) { story.spin[n] = base + (e.clientX - x0) * 0.0085; vx = vx * 0.6 + (e.clientX - lx) * 0.4; } lx = e.clientX;
   });
   const up = (e: PointerEvent) => { if (e.pointerId !== id) return; id = -1; if (drag && n) { const end = story.spin[n] + vx * 0.09; gsap.to(story.spin, { [n]: end, duration: 1.4, ease: 'power3.out' }); gsap.to(story.spin, { [n]: Math.round(end / (Math.PI * 2)) * Math.PI * 2, duration: 2.6, delay: 2.4, ease: 'sine.inOut' }); return; }
-    if (e.type === 'pointercancel' || !n || performance.now() - t0 > 450 || Math.hypot(e.clientX - x0, e.clientY - y0) > 10 || n !== act) return; const b = story.b[n], c = toScreen(b.note.card), o = toScreen(b.group), top = toScreen(b.group, 0, b.box.top), pxu = Math.abs(o.y - top.y) / b.box.top; if (b.note.group.visible && Math.hypot(c.x - e.clientX, (c.y + 0.1 * pxu - e.clientY) * 1.2) < Math.max(38, b.note.w * 0.6 * pxu)) return openNote(n);
-    if (Math.abs(e.clientX - o.x) < b.box.w * 0.52 * pxu && e.clientY > top.y - 20 && e.clientY < o.y - b.box.bottom * pxu) { gsap.killTweensOf(b, 'tap'); gsap.timeline().to(b, { tap: calm ? 0.3 : 0.92, duration: 0.95, ease: 'power2.out' }).to(b, { tap: 0, duration: 1.7, ease: 'power2.inOut' }); } };
+    if (e.type === 'pointercancel' || !n || performance.now() - t0 > 450 || Math.hypot(e.clientX - x0, e.clientY - y0) > 10 || n !== act) return; const b = story.b[n], g = b.note.card.geometry; if (!g.boundingBox) g.computeBoundingBox(); g.boundingBox!.getCenter(mid); const c = toScreen(b.note.card, mid.x, mid.y), o = toScreen(b.group), top = toScreen(b.group, 0, b.box.top), pxu = Math.abs(o.y - top.y) / b.box.top; if (b.note.group.visible && Math.hypot(c.x - e.clientX, (c.y - e.clientY) * 1.3) < Math.max(40, b.note.w * 0.62 * pxu)) return openNote(n);
+    if (Math.abs(e.clientX - o.x) < b.box.w * 0.52 * pxu && e.clientY > top.y - 20 && e.clientY < o.y - b.box.bottom * pxu) { gsap.killTweensOf(b, 'tap'); gsap.timeline().to(b, { tap: calm ? 0.2 : portrait ? 0.34 : 0.5, duration: 0.95, ease: 'power2.out' }).to(b, { tap: 0, duration: 1.7, ease: 'power2.inOut' }); } };
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }
 
