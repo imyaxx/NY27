@@ -13,7 +13,7 @@ import { clamp } from './core/rng';
 gsap.registerPlugin(ScrollTrigger, SplitText); ScrollTrigger.config({ ignoreMobileResize: true }); gsap.ticker.lagSmoothing(0);
 const TOTAL = 86.2, $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const canvas = $<HTMLCanvasElement>('#c'), page = $('#page'), dialog = $<HTMLDialogElement>('#note'), read = $<HTMLButtonElement>('#read');
-const q = pickQuality(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, portrait = innerWidth / innerHeight < 0.8, touch = matchMedia('(pointer: coarse)').matches;
+const q = pickQuality(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (import.meta.env.DEV && location.search.includes('calm')), portrait = innerWidth / innerHeight < 0.8, touch = matchMedia('(pointer: coarse)').matches;
 /** Pixels of page per unit of story: shorter on a phone, where a thumb travels less. */
 const unit = () => Math.max(420, canvas.clientHeight) * (portrait ? 0.62 : 0.74);
 let fixedH = 0; const setHeight = () => { fixedH = TOTAL * unit() + canvas.clientHeight; page.style.height = fixedH + 'px'; }; setHeight();
@@ -75,8 +75,9 @@ canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = 
   await story.build(async (k) => { goal = Math.max(0.04, k); weave(); await new Promise((r) => requestAnimationFrame(r)); });
   goal = 1; story.letter.s.weave = 1; done = true; title.style.opacity = ''; words(); story.tl.progress(1).progress(0);
   const tw = gsap.fromTo(pos, { u: 0 }, { u: TOTAL, ease: 'none', scrollTrigger: { trigger: page, start: 'top top', end: () => '+=' + TOTAL * unit(), scrub: calm ? true : touch ? 0.25 : 0.6, invalidateOnRefresh: true } }), stg = tw.scrollTrigger!; stg.update(); stg.getTween?.()?.progress(1); pos.u = stg.progress * TOTAL;
+  const back = sessionStorage.getItem('ny-u'); if (back) { sessionStorage.removeItem('ny-u'); scrollTo(0, +back * unit()); ScrollTrigger.update(); stg.getTween?.()?.progress(1); pos.u = +back; }
   ready = true; input(); gsap.ticker.add(frame); document.documentElement.classList.add('ready');
-  let w = innerWidth, h = innerHeight, to = 0; addEventListener('resize', () => { if (touch && innerWidth === w) return; const p = stg.progress, ch = innerWidth !== w || innerHeight !== h; w = innerWidth; h = innerHeight; if (!ch) return; setHeight(); size(); ScrollTrigger.refresh(); scrollTo(0, p * TOTAL * unit()); gov.skip = 40; clearTimeout(to); to = window.setTimeout(() => { if (!touch && w / h < 0.8 !== portrait && !(window as any).__still) location.reload(); }, 700); });
+  let w = innerWidth, h = innerHeight, to = 0; addEventListener('resize', () => { if (touch && innerWidth === w) return; const p = stg.progress, ch = innerWidth !== w || innerHeight !== h; w = innerWidth; h = innerHeight; if (!ch) return; setHeight(); size(); ScrollTrigger.refresh(); scrollTo(0, p * TOTAL * unit()); gov.skip = 40; clearTimeout(to); to = window.setTimeout(() => { if (w / h < 0.8 !== portrait && !(window as any).__still) { sessionStorage.setItem('ny-u', String(p * TOTAL)); location.reload(); } }, 700); });
   if (import.meta.env.DEV) (window as any).ny = { story, eng, pos, gov, q, THREE, set u(x: number | null) { override = x; }, draw, size, unit,
     /** Renders exact story positions and posts them for frame sheets. */
     async shots(name: string, us: number[], W?: number, H?: number, d = 1.5) { ready = false; const ow = canvas.style.cssText; if (W && H) { canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; eng.resize(W, H, d); } for (let i = 0; i < us.length; i++) { story.time = 10 + us[i] * 0.7; draw(us[i], 0); const b: Blob = await new Promise((r) => canvas.toBlob((x) => r(x!), 'image/jpeg', 0.9)); await fetch(`/__cap?name=${name}-${String(i).padStart(2, '0')}.jpg`, { method: 'POST', body: b }); } canvas.style.cssText = ow; size(); ready = true; return us.length; } };

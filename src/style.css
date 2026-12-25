@@ -30,16 +30,17 @@ body { overflow-x: clip; touch-action: pan-y; -webkit-tap-highlight-color: trans
 #note .card { position: relative; width: min(38rem, calc(100vw - 3rem)); aspect-ratio: 1.62; display: grid; place-items: center; padding: 10%; background: var(--paper); color: var(--ink); border: 2px solid var(--line); border-radius: .4rem; box-shadow: 0 0 0 .55rem var(--paper), 0 0 0 calc(.55rem + 1.500px) var(--line), 0 0 9rem -1rem var(--line); }
 #note p { font: 400 clamp(2.5rem, 9.5vw, 5rem)/1.05 "La Belle Aurore", cursive; text-align: center; text-wrap: balance; }
 @media (max-aspect-ratio: 4/5) {
-  .t { font-size: clamp(5rem, 27vw, 13rem); }
-  .t-title { top: auto; bottom: calc(2.2rem + var(--sb)); transform: none; font-size: clamp(4rem, 22.4vw, 12rem); }
+  .t { font-size: min(27vw, 12.6svh); }
+  .t-title { top: auto; bottom: calc(2.2rem + var(--sb)); transform: none; font-size: min(22.4vw, 10.6svh); }
   .t-title .n { margin-left: .18em; }
-  .t-for { top: calc(1.8rem + var(--st)); bottom: auto; transform: none; font-size: clamp(4.4rem, 25vw, 12rem); }
+  .t-for { top: calc(1.8rem + var(--st)); bottom: auto; transform: none; font-size: min(25vw, 11.7svh); }
   .t-for .i { margin-left: .25em; }
   .t-hint { left: 0; right: 0; text-align: center; font-size: .78rem; bottom: calc(2rem + var(--sb)); }
   .t-wild { left: auto; right: calc(var(--edge) + var(--sr)); }
-  .t-winter { bottom: auto; top: calc(1.8rem + var(--st)); font-size: clamp(4.6rem, 25vw, 12rem); }
-  .t-wish { font-size: clamp(4rem, 22vw, 11rem); }
-  .t-happy { font-size: clamp(2.5rem, 13vw, 7rem); top: calc(var(--st) + 4svh); line-height: .95; }
+  .t-winter { bottom: auto; top: calc(1.8rem + var(--st)); font-size: min(25vw, 11.7svh); }
+  .t-wish { font-size: min(22vw, 10.3svh); }
+  .t-happy { font-size: min(13vw, 5.9svh); top: calc(var(--st) + 4svh); line-height: .95; }
   .t-happy .w { display: block; }
 }
-@media (max-height: 480px) and (min-aspect-ratio: 4/5) { .t { font-size: 24svh; } .t-title, .t-for { font-size: 27svh; } .t-hint { font-size: .7rem; } .t-happy { font-size: 13svh; } #note .card { width: min(24rem, 60vw); } #note p { font-size: 2.6rem; } }
+@media (min-aspect-ratio: 4/5) and (max-aspect-ratio: 3/2) { .t-title { font-size: 7.4vw; } }
+@media (max-height: 480px) and (min-aspect-ratio: 4/5) { .t { font-size: 24svh; } .t-title { font-size: 21svh; } .t-for { font-size: 27svh; } .t-hint { font-size: .7rem; } .t-happy { font-size: 13svh; } #note .card { width: min(24rem, 60vw); } #note p { font-size: 2.6rem; } }
