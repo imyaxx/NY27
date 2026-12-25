@@ -14,12 +14,21 @@ gsap.registerPlugin(ScrollTrigger, SplitText); ScrollTrigger.config({ ignoreMobi
 const TOTAL = 86.2, $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const canvas = $<HTMLCanvasElement>('#c'), page = $('#page'), dialog = $<HTMLDialogElement>('#note'), read = $<HTMLButtonElement>('#read');
 const q = pickQuality(), calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (import.meta.env.DEV && location.search.includes('calm')), portrait = innerWidth / innerHeight < 0.8, touch = matchMedia('(pointer: coarse)').matches;
+/**
+ * On touch screens the document stands still and an inner layer scrolls natively. Safari paints a standing document down to the
+ * physical edge of the screen, behind its glass bar, while anything fixed over a scrolling one is cut above the bar.
+ */
+const pane = $('#pane'), root = document.documentElement; if (touch) { root.classList.add('still'); document.querySelectorAll('.t').forEach((t) => pane.before(t)); }
+const top = () => (touch ? pane.scrollTop : scrollY), go = (y: number) => (touch ? pane : window).scrollTo(0, y);
+/** Height of the frame people see in full: the canvas without the part behind the browser bar. */
+const frameH = () => (touch ? Math.min(innerHeight, canvas.clientHeight) : canvas.clientHeight);
 /** Pixels of page per unit of story: shorter on a phone, where a thumb travels less. */
-const unit = () => Math.max(420, canvas.clientHeight) * (portrait ? 0.62 : 0.74);
-let fixedH = 0; const setHeight = () => { fixedH = TOTAL * unit() + canvas.clientHeight; page.style.height = fixedH + 'px'; }; setHeight();
+const unit = () => Math.max(420, frameH()) * (portrait ? 0.62 : 0.74);
+let fixedH = 0; const setHeight = () => { fixedH = TOTAL * unit() + frameH(); page.style.height = fixedH + 'px'; }; setHeight();
 const eng = new Engine(canvas, q), story = new Story(eng, q, portrait, calm), pos = { u: 0 }; let scale = 1, ready = false, lost = false, override: number | null = null;
 eng.camera.fov = portrait ? 34 : 30;
-const size = () => eng.resize(canvas.clientWidth, canvas.clientHeight, q.dpr * scale);
+eng.sky.value = touch ? 1 : 0;
+const size = () => { eng.seen.value = canvas.clientHeight ? frameH() / canvas.clientHeight : 1; eng.resize(canvas.clientWidth, canvas.clientHeight, q.dpr * scale); };
 
 /**
  * Frame governor: resolution goes first, never the flowers.
@@ -38,16 +47,9 @@ const govern = (ms: number) => {
   scale = gov.steps[gov.i]; gov.skip = 20; size();
 };
 
-/**
- * Safari and Chrome bring their bar back at the end of the page: the finale makes room for it.
- * Below the end of the page Safari paints only the page colour, so on a phone the picture melts into that colour and no edge is seen.
- */
-const NIGHT = [5, 4, 7], SNOW = [13, 18, 32]; let bar = 0, tint = ''; const makeRoom = (u: number, dt: number) => { const vv = window.visualViewport, H = canvas.clientHeight, seen = vv ? vv.height * vv.scale : innerHeight, hid = portrait && touch ? Math.min(0.16, Math.max(0, 1 - seen / H)) : 0; bar += (hid - bar) * (1 - Math.exp(-dt * 7)); const k = Math.min(1, Math.max(0, (u - 79.6) / 2.4)); const phone = portrait && touch ? 1 : 0; eng.bar = (bar + 0.035 * phone) * k * k * (3 - 2 * k); eng.melt.set(bar, phone);
-  const c = NIGHT.map((n, i) => Math.round(n + (SNOW[i] - n) * k * phone)), css = `rgb(${c})`; if (css !== tint) { tint = css; eng.page.set(c[0], c[1], c[2]).divideScalar(255); if (phone) document.documentElement.style.background = css; } };
 const pt = { x: 0, y: 0, tx: 0, ty: 0, gust: 0 };
 const frame = (_t: number, ms: number) => {
   if (lost || document.hidden || !ready) return; const dt = Math.min(0.05, ms / 1000); govern(ms); const k = 1 - Math.exp(-dt * 4); pt.x += (pt.tx - pt.x) * k; pt.y += (pt.ty - pt.y) * k; pt.gust *= Math.exp(-dt * 1.4); env.uPointer.value.set(pt.x, pt.y, 0);
-  makeRoom(override ?? pos.u, dt);
   draw(override ?? pos.u, (window as any).__still ? 0 : dt);
 };
 const draw = (u: number, dt: number) => { story.update(u, dt); env.uWind.value += pt.gust; eng.render(); const n = story.active(u); if (n !== act) { if (act && story.spin[act]) { gsap.killTweensOf(story.spin, String(act)); story.spin[act] = 0; } act = n; read.disabled = !n; } };
@@ -66,11 +68,11 @@ const v = new THREE.Vector3(), mid = new THREE.Vector3();
 const toScreen = (o: THREE.Object3D, dx = 0, dy = 0) => { o.updateWorldMatrix(true, false); v.set(dx, dy, 0).applyMatrix4(o.matrixWorld).project(eng.camera); return { x: (v.x * 0.5 + 0.5) * canvas.clientWidth, y: (0.5 - v.y * 0.5) * canvas.clientHeight }; };
 let lastFocus: HTMLElement | null = null;
 function openNote(n: number) {
-  const s = story.b[n].note.s, card = dialog.querySelector('.card') as HTMLElement, p = dialog.querySelector('p')!, c = story.b[n].note.card, at = toScreen(c); p.textContent = s.text; dialog.style.setProperty('--paper', s.paper); dialog.style.setProperty('--ink', s.ink); dialog.style.setProperty('--line', s.edge); lastFocus = document.activeElement as HTMLElement; dialog.showModal(); openAt = scrollY;
+  const s = story.b[n].note.s, card = dialog.querySelector('.card') as HTMLElement, p = dialog.querySelector('p')!, c = story.b[n].note.card, at = toScreen(c); p.textContent = s.text; dialog.style.setProperty('--paper', s.paper); dialog.style.setProperty('--ink', s.ink); dialog.style.setProperty('--line', s.edge); lastFocus = document.activeElement as HTMLElement; dialog.showModal(); openAt = top();
   gsap.killTweensOf(card); gsap.fromTo(card, calm ? { opacity: 0 } : { x: at.x - innerWidth / 2, y: at.y - innerHeight / 2, scale: 0.16, rotation: -34, rotationY: 80, transformPerspective: 900, opacity: 1 }, { x: 0, y: 0, scale: 1, rotation: -2, rotationY: 0, opacity: 1, duration: calm ? 0.2 : 0.8, ease: 'power3.out' });
 }
 let openAt = 0; const closeNote = () => { if (!dialog.open || dialog.dataset.c) return; dialog.dataset.c = '1'; gsap.to(dialog.querySelector('.card'), { scale: 0.7, y: 60, rotation: 5, opacity: 0, duration: 0.28, ease: 'power2.in', onComplete: () => { delete dialog.dataset.c; dialog.close(); lastFocus?.blur?.(); } }); };
-dialog.addEventListener('click', closeNote); dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeNote(); }); addEventListener('scroll', () => { if (dialog.open && Math.abs(scrollY - openAt) > 90) closeNote(); }, { passive: true }); read.addEventListener('click', () => act && openNote(act));
+dialog.addEventListener('click', closeNote); dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeNote(); }); (touch ? pane : window).addEventListener('scroll', () => { if (dialog.open && Math.abs(top() - openAt) > 90) closeNote(); }, { passive: true }); read.addEventListener('click', () => act && openNote(act));
 
 /** Tap scatters and gathers, a sideways drag turns, a vertical drag stays an ordinary page scroll. */
 function input() {
@@ -94,12 +96,12 @@ canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = 
   const weave = () => { if (done) return; const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; shown += (goal - shown) * (1 - Math.exp(-dt * 7)); story.letter.s.weave = shown; title.style.opacity = String(0.15 + 0.85 * shown); story.update(0, dt); story.onlyLetter(() => eng.render()); };
   await story.build(async (k) => { goal = Math.max(0.04, k); weave(); await new Promise((r) => requestAnimationFrame(r)); });
   goal = 1; done = true; words(); story.tl.progress(1).progress(0);
-  const tw = gsap.fromTo(pos, { u: 0 }, { u: TOTAL, ease: 'none', scrollTrigger: { trigger: page, start: 'top top', end: () => '+=' + TOTAL * unit(), scrub: calm ? true : touch ? 0.25 : 0.6, invalidateOnRefresh: true } }), stg = tw.scrollTrigger!, settle = () => { if (!calm) stg.getTween?.()?.progress?.(1); }; stg.update(); settle(); pos.u = stg.progress * TOTAL;
-  const back = sessionStorage.getItem('ny-u'); if (back) { sessionStorage.removeItem('ny-u'); scrollTo(0, +back * unit()); ScrollTrigger.update(); settle(); pos.u = +back; }
+  const tw = gsap.fromTo(pos, { u: 0 }, { u: TOTAL, ease: 'none', scrollTrigger: { ...(touch ? { scroller: pane } : {}), trigger: page, start: 'top top', end: () => '+=' + TOTAL * unit(), scrub: calm ? true : touch ? 0.25 : 0.6, invalidateOnRefresh: true } }), stg = tw.scrollTrigger!, settle = () => { if (!calm) stg.getTween?.()?.progress?.(1); }; stg.update(); settle(); pos.u = stg.progress * TOTAL;
+  const back = sessionStorage.getItem('ny-u'); if (back) { sessionStorage.removeItem('ny-u'); go(+back * unit()); ScrollTrigger.update(); settle(); pos.u = +back; }
   // Whatever is still unwoven is finished in motion, never in one jump.
   const from = shown, op = 0.15 + 0.85 * shown, rest = { k: 0 }, lit = () => { story.letter.s.weave = from + (1 - from) * rest.k; story.intro = rest.k; title.style.opacity = rest.k < 1 ? String(op + (1 - op) * rest.k) : ''; }; lit(); gsap.to(rest, { k: 1, duration: 0.5 + 0.9 * (1 - from), ease: 'sine.inOut', onUpdate: lit });
   ready = true; input(); gsap.ticker.add(frame); document.documentElement.classList.add('ready');
-  let w = innerWidth, h = innerHeight, to = 0; addEventListener('resize', () => { if (touch && innerWidth === w) return; const p = stg.progress, ch = innerWidth !== w || innerHeight !== h; w = innerWidth; h = innerHeight; if (!ch) return; setHeight(); size(); ScrollTrigger.refresh(); scrollTo(0, p * TOTAL * unit()); gov.skip = 40; clearTimeout(to); to = window.setTimeout(() => { if (w / h < 0.8 !== portrait && !(window as any).__still) { sessionStorage.setItem('ny-u', String(p * TOTAL)); location.reload(); } }, 700); });
+  let w = innerWidth, h = innerHeight, to = 0; addEventListener('resize', () => { if (touch && innerWidth === w) { eng.seen.value = frameH() / canvas.clientHeight; eng.look.aspect.value = eng.camera.aspect = innerWidth / frameH(); return; } const p = stg.progress, ch = innerWidth !== w || innerHeight !== h; w = innerWidth; h = innerHeight; if (!ch) return; setHeight(); size(); ScrollTrigger.refresh(); go(p * TOTAL * unit()); gov.skip = 40; clearTimeout(to); to = window.setTimeout(() => { if (w / h < 0.8 !== portrait && !(window as any).__still) { sessionStorage.setItem('ny-u', String(p * TOTAL)); location.reload(); } }, 700); });
   if (import.meta.env.DEV) (window as any).ny = { story, eng, pos, gov, q, THREE, set u(x: number | null) { override = x; }, draw, size, unit,
     /** Renders exact story positions and posts them for frame sheets. */
     async shots(name: string, us: number[], W?: number, H?: number, d = 1.5) { ready = false; const ow = canvas.style.cssText; if (W && H) { canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; eng.resize(W, H, d); } for (let i = 0; i < us.length; i++) { story.time = 10 + us[i] * 0.7; draw(us[i], 0); const b: Blob = await new Promise((r) => canvas.toBlob((x) => r(x!), 'image/jpeg', 0.9)); await fetch(`/__cap?name=${name}-${String(i).padStart(2, '0')}.jpg`, { method: 'POST', body: b }); } canvas.style.cssText = ow; size(); ready = true; return us.length; } };

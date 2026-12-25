@@ -4,6 +4,12 @@
 html { background: #050407; color: #fff3ea; overflow-x: clip; -webkit-text-size-adjust: 100%; }
 body { overflow-x: clip; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 #c { position: fixed; inset: 0 auto auto 0; width: 100vw; height: 100vh; height: 100lvh; display: block; }
+/* Touch screens: the document stands still and #pane scrolls, so the picture reaches the edge of the screen behind the browser bar. */
+.still, .still body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.still #c { position: absolute; height: calc(100lvh + 5rem); }
+.still .t { position: absolute; pointer-events: none; }
+.still #read { position: absolute; }
+.still #pane { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; }
 #page { position: relative; width: 100%; pointer-events: none; }
 .t { position: fixed; font-family: "Bodoni Moda", serif; font-weight: 500; line-height: .86; letter-spacing: -.035em; font-size: clamp(5rem, 12.5vw, 17rem); left: calc(var(--edge) + var(--sl)); bottom: calc(var(--edge) + var(--sb)); visibility: hidden; perspective: 700px; font-kerning: none; font-variation-settings: "opsz" 32; }
 .t .w { display: inline-block; white-space: nowrap; }
