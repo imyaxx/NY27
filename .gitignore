@@ -1,6 +1,23 @@
-node_modules
-dist
+# dependencies and build output
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+*.log
+
+# local working files
+captures/
+*.blend[0-9]*
 .DS_Store
-captures
-*.blend1
-.vercel
+.vercel/
+.claude/settings.local.json
+
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# reference recording and stills: other people's work, kept on the author's computer only
+reference/

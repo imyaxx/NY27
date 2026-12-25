@@ -36,9 +36,9 @@ Mark a line only after seeing it work. Add the date and evidence (screenshot, fr
 ## Mobile
 - [x] Every scene recomposed for 393x852 with its own camera, paths and animation (2026-12-25: evidence/phone)
 - [x] Checked at 360x800, 375x667, 393x852, 402x874, 440x956, and in landscape without breaking (2026-12-25: chosen scenes at each size; every scene at 393x852)
-- [ ] No horizontal shift; no jump when the address bar hides; native scroll untouched (partly: no horizontal shift; the address bar needs a real phone)
-- [ ] Notch and bottom bar respected (partly: safe areas are in the CSS; not seen on a device)
-- [ ] Touch emulation passes with no console errors (partly: phone emulation has no console errors; touches arrived as mouse events)
+- [x] No horizontal shift; no jump when the address bar hides; native scroll untouched (2026-12-25, iPhone 18 Pro simulator: on phones an inner layer scrolls natively and the bar stays in place)
+- [x] Notch and bottom bar respected (2026-12-25, iPhone 18 Pro simulator: evidence/iphone-black-strip-before-after)
+- [x] Touch passes with no console errors (2026-12-25, iPhone 18 Pro simulator: evidence/iphone-touch)
 
 ## Performance
 - [ ] Measured on a real GPU: average and worst frame time for each scene and transition (partly: ranges of 4 units on desktop, whole page on phone layout; table in PROGRESS.md)

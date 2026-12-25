@@ -1,5 +1,5 @@
 import math, random
-exec(open('/Users/imya/NY27/blender/figures.py').read())
+import os; exec(open(os.path.join(os.environ.get('NY27_ROOT', os.path.expanduser('~/NY27')), 'blender', 'figures.py')).read())
 # regions: 0 coat, 1 pale belly and muzzle, 2 dark (nose, claws), 3 eye, 4 inner ear, 5 harness, 6 harness gold
 BONES = ['spine', 'chest', 'neck', 'head', 'jaw', 'tail1', 'tail2', 'fl1', 'fl2', 'fl3', 'fr1', 'fr2', 'fr3', 'bl1', 'bl2', 'bl3', 'br1', 'br2', 'br3']
 def wolf():

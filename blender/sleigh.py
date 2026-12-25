@@ -1,5 +1,5 @@
 import math, random
-exec(open('/Users/imya/NY27/blender/figures.py').read())
+import os; exec(open(os.path.join(os.environ.get('NY27_ROOT', os.path.expanduser('~/NY27')), 'blender', 'figures.py')).read())
 # 0 lacquer, 1 gold, 2 runners, 3 velvet, 4 sack, 5 red gift, 6 emerald gift, 7 white gift, 8 gift ribbon, 9 blue gift, 10 lantern
 def sleigh():
     s = Sculpt('sleigh', ['sleigh']); b = 'sleigh'; NY, NX = 60, 26

@@ -7,7 +7,7 @@ import numpy as np
 from mathutils import Vector, Matrix, kdtree, noise
 from mathutils.bvhtree import BVHTree
 
-ROOT = '/Users/imya/NY27'
+ROOT = os.environ.get('NY27_ROOT', os.path.expanduser('~/NY27'))
 OUT = os.path.join(ROOT, 'public', 'models')
 
 def get_scene():

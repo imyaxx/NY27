@@ -1,5 +1,5 @@
 import math, random
-exec(open('/Users/imya/NY27/blender/figures.py').read())
+import os; exec(open(os.path.join(os.environ.get('NY27_ROOT', os.path.expanduser('~/NY27')), 'blender', 'figures.py')).read())
 # 0 coat, 1 fur, 2 skin, 3 hair, 4 metal, 5 mitten, 6 staff, 7 crystal, 8 eye, 9 boots, 10 rosy, 11 crown, 12 pearl
 BONES = ['body', 'head', 'armR', 'armL', 'hem']
 def face(s, z, y, w, rosy=.03, big=1.0, nose=.028):

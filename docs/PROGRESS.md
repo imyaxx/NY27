@@ -13,8 +13,9 @@ Updated 2026-12-25. The whole story is built and runs from the letter to the fin
 - `?q=low|mid|high` forces a quality tier. `?calm` (dev only) shows the reduced motion version.
 
 ## Live
-- https://daniya-2027.vercel.app, Vercel project `daniya-2027`, published 2026-12-25 at Alikhan's request. Only `dist` was uploaded. Public by link, marked noindex.
-- To update: build, copy `dist` into a folder linked to that project, run `vercel deploy --prod`.
+- https://daniya-2027.vercel.app, Vercel project `daniya-2027`, published 2026-12-25 at Alikhan's request. Public by link, marked noindex.
+- Source: https://github.com/imyaxx/NY27 (public). Vercel builds it with the settings in `vercel.json`; a push to `main` updates the live site.
+- `reference/` (the recorded Instagram reels and stills from them) is not in the repository: it is other people's work, and the video is over GitHub's 100 MB limit. It stays on Alikhan's Mac.
 
 ## Measured on 2026-12-25 (Apple M5 Pro, 120 Hz display)
 | What | Average | Worst | Frames over 25 ms |
@@ -46,13 +47,13 @@ These are frame intervals capped by the display. Render plus readback on the pho
 - The lamp of bouquet 14 ignored the bouquet's rotation, so it stayed dark on desktop (fixed).
 
 ## Not proven
-- Any real phone. Xcode is not installed, so the iOS Simulator was not available either.
+- Any real phone. The iPhone Simulator was used later, see below.
 - After a lost WebGL context the picture comes back, but the console prints harmless "object does not belong to this context" warnings.
 - Rotating a phone between portrait and landscape reloads the page and returns to the same place in the story.
 
 ## iPhone Simulator pass (2026-12-25)
 - iPhone 18 Pro simulator, real Safari, live site scrolled by finger from start to end: every scene passed through drew correctly (3.4 s sheet: `docs/evidence/iphone-simulator-pass.jpg`), the letter is clean, a note opens and closes on tap, a short scroll back from the end undoes the finale.
-- Found: at the very end Safari brings its bottom bar back and it cut the notes of the two front bouquets. Fixed: `makeRoom` in `src/main.ts` and `Engine.bar` shrink the finale from the line of the name down while the bar is visible. Before and after: `docs/evidence/iphone-simulator-finale-bar.jpg`. Checked with the bar hidden and shown. Deployed on 2026-12-25.
+- Found: at the very end Safari brings its bottom bar back and it cut the notes of the two front bouquets. Fixed: `makeRoom` in `src/main.ts` and `Engine.bar` shrink the finale from the line of the name down while the bar is visible. Before and after: `docs/evidence/iphone-simulator-finale-bar.jpg`. Checked with the bar hidden and shown. Deployed on 2026-12-25, later replaced by the full-height picture described below.
 - The simulator uses the Mac's GPU, so it says nothing about smoothness on a real iPhone.
 
 ## Opening fix and full phone test (2026-12-25)
