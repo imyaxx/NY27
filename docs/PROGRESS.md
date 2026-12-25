@@ -39,6 +39,7 @@ These are frame intervals capped by the display. Render plus readback on the pho
 - This is the same engine family as iPhone Safari, but not iOS, its address bar or a phone's GPU.
 
 ## Bugs found by checking
+- The open envelope flap leaned towards the viewer and cut through the rising letter, found by Alikhan on his iPhone (fixed: it folds back behind the letter; on desktop the raised letter also stays in frame).
 - Reduced motion crashed the start of the page (fixed).
 - Sparks, snow and forest lights were culled and invisible (fixed).
 - The last loading frame showed every object at once (fixed).

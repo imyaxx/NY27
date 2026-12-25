@@ -111,7 +111,7 @@ export class Story {
     const B = (n: number, a: number, b: number, c: number, d: number) => { const s = this.b[n].s; W(s, { birth: 1 }, a, b); W(s, { wave: 1 }, b - (n === 14 ? 0.7 : 0.1), n === 14 ? b + 0.1 : Math.min(c, b + 0.9)); if (d > c) W(s, { exit: 1 }, c, d); this.spans.push({ n, a: b - 0.25, b: c + 0.05 }); };
     const L = this.letter.s, mk = this.marks; let t = 0;
     // 1. The letter
-    L.weave = 1; glow('#2a0a14', 0, 0.01, '#120402'); C({ az: 0, el: 0.04, w: m ? 2.7 : 4 }, 0, 1.3); W(L, { seal: 1 }, 0.75, 1.5); W(L, { open: 1 }, 1.0, 1.9, 'sine.inOut'); W(L, { rise: 1 }, 1.6, 3.0, 'sine.inOut'); C({ sx: 0, sy: 0, w: m ? 2.55 : 2.9, h: 2.1, z: 0.8, el: 0.02 }, 1.5, 3.0);
+    L.weave = 1; glow('#2a0a14', 0, 0.01, '#120402'); C({ az: 0, el: 0.04, w: m ? 2.7 : 4 }, 0, 1.3); W(L, { seal: 1 }, 0.75, 1.5); W(L, { open: 1 }, 1.0, 1.9, 'sine.inOut'); W(L, { rise: 1 }, 1.6, 3.0, 'sine.inOut'); C({ sx: 0, sy: 0, w: m ? 2.55 : 2.9, h: 2.1, z: 0.8, el: 0.02 }, m ? 1.5 : 2.2, m ? 3.0 : 3.1);
     mk.letterRead = 3.2;
     // 2. One rose
     C({ y: 1.0, z: 0.4, w: 2.2, h: 3.5, az: 0.35, el: 0.12, sx: m ? 0 : 0.13, sy: m ? -0.1 : 0 }, 3.6, 5.0); W(L, { gone: 1 }, 3.55, 4.6); W(L, { fade: 1 }, 3.4, 4.4); K('ink', 3.6, 5.6); const pre = (this.b[1] as Roses).pre; pre.r = 0; pre.o = 0.02; W(this.soloS, { r: 1 }, 4.4, 5.5); W(pre, { r: 1 }, 4.9, 5.7); W(pre, { o: 0.45 }, 5.3, 6.3, 'sine.inOut'); W(pre, { o: 1 }, 6.3, 7.6, 'sine.inOut'); glow('#26061a', 3.7, 5); mk.rose = 5.2;
