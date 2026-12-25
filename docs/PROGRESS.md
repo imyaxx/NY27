@@ -21,6 +21,12 @@ Updated 2026-12-25. The whole story is built and runs from the letter to the fin
 
 These are frame intervals capped by the display. Render plus readback on the phone layout costs 1.1 to 3.1 ms before the finale and 3.8 to 5.1 ms in it, on this Mac. A phone is slower; that is not measured.
 
+## Safari engine on this Mac (WKWebView, macOS 27.3.1, production build, 393x852 at 2x)
+- 16 positions look right (`evidence/safari-engine-phone.jpg`). No JavaScript errors or warnings.
+- Whole page down and up: 16.7 ms average, 20 ms worst, at a 60 Hz cap. Load about 4.4 s.
+- Synthetic touch events: a tap on the note opens it, a tap closes it, a tap on the bouquet scatters it.
+- This is the same engine family as iPhone Safari, but not iOS, its address bar or a phone's GPU.
+
 ## Bugs found by checking
 - Reduced motion crashed the start of the page (fixed).
 - Sparks, snow and forest lights were culled and invisible (fixed).
@@ -28,6 +34,6 @@ These are frame intervals capped by the display. Render plus readback on the pho
 - The lamp of bouquet 14 ignored the bouquet's rotation, so it stayed dark on desktop (fixed).
 
 ## Not proven
-- Any real phone, and Safari at all. Xcode is not installed, so the iOS Simulator was not available either.
+- Any real phone. Xcode is not installed, so the iOS Simulator was not available either.
 - After a lost WebGL context the picture comes back, but the console prints harmless "object does not belong to this context" warnings.
 - Rotating a phone between portrait and landscape reloads the page and returns to the same place in the story.
